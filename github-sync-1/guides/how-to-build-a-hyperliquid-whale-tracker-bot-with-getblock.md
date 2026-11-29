@@ -11,7 +11,9 @@ Whales are entities, such as DAOs or companies, that hold a large amount of a pa
 \
 The Whale Tracking Bot is a bot that monitors on-chain activities of whales. It reports their transactions to you, thereby providing a clear analysis to inform predictions about potential market movements.
 
-In this guide, you will learn:
+### What you'll build
+
+In this guide, you will:
 
 * Create a Telegram bot using [Botfather](https://telegram.me/BotFather)
 * Get a GetBlock API access token
@@ -24,14 +26,18 @@ In this guide, you will learn:
   * Utilizes smart batching to avoid Telegram API limits
   * Provides periodic summaries of whale activity
 
-### Prerequisites
+## Prerequisites
 
 1. Basic knowledge of JavaScript
 2. Must have installed [Node](https://nodejs.org/en/download/current) and [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm/)
 3. A [GetBlock account](https://account.getblock.io/)
-4. A [Telegram account](how-to-build-a-hyperliquid-whale-tracker-bot-with-getblock.md#id-2.-configuration-settings)
+4. A [Telegram account](https://telegram.org/)
 
-### Step 1. Create Telegram Bot
+## Project setup
+
+{% stepper %}
+{% step %}
+### Create a Telegram bot
 
 1. **Bot Token**:
    * Open Telegram and search for `@BotFather`
@@ -41,8 +47,10 @@ In this guide, you will learn:
    * Search for `@raw_data_bot` in Telegram
    * Send `/start`
    * Copy your user ID
+{% endstep %}
 
-### Step 2. Set up Development Environment
+{% step %}
+### Create the project and install dependencies
 
 Before you begin, you need to set up your development environment:
 
@@ -50,11 +58,16 @@ Before you begin, you need to set up your development environment:
 mkdir hyperliquid-whale-alert-bot
 cd hyperliquid-whale-alert-bot
 npm init -y
+npm pkg set type=module
 npm i dotenv ws
 npm i -D nodemon
 ```
 
-### Step 3. Getting your HyperEVM Websocket Token
+`npm pkg set type=module` marks the project as an ES module, so Node accepts the `import` statements and top-level `await` used in `index.js`.
+{% endstep %}
+
+{% step %}
+### Create a HyperEVM WebSocket endpoint
 
 1. Log in to your [GetBlock account](https://account.getblock.io/)
 2. On your dashboard, scroll and click on **Get Endpoint**
@@ -66,17 +79,19 @@ npm i -D nodemon
 Keep your endpoint safe, as it contains an access token
 {% endhint %}
 
-#### Project Structure
+#### Create the project files
 
 Create the following files to have a basic structure for your project:
 
 ```bash
-├── index.js            // Main apllication
+├── index.js            // Main application
 └── .env                // Environment variables
 └── .gitignore          // Git ignore file
 ```
+{% endstep %}
 
-### Step 4. Set up Environment Variables
+{% step %}
+### Configure your environment
 
 Update the `.env` file in the root of your project and add the following variables:
 
@@ -98,10 +113,12 @@ TELEGRAM_BATCH_INTERVAL=10000
 <strong># Optional: HyperEVM WebSocket from GetBlock
 </strong>HYPEREVM_WSS=wss://shared.eu-central-1.getblock.io/&#x3C;ACCESS_TOKEN>
 </code></pre>
+{% endstep %}
+{% endstepper %}
 
-### Step 5. Build Whale Tracker Bot
+## Build the whale tracker bot
 
-#### 1. Import dependencies:
+### Import dependencies
 
 Import the dependencies and load the environment variables from `.env` file
 
@@ -114,7 +131,7 @@ import { config } from 'dotenv';
 config();
 ```
 
-#### 2. Set up configuration settings:
+### Set up configuration settings
 
 Set up configuration settings for your application, including environment variables and other constants.
 
@@ -138,7 +155,7 @@ const CONFIG = {
 };
 ```
 
-#### 3. Create the Main Class with Private Fields:
+### Create the main class with private fields
 
 ```javascript
 class HyperliquidWhaleTracker {
@@ -169,7 +186,7 @@ class HyperliquidWhaleTracker {
 * Prevents external code from modifying internal state
 * Better encapsulation and code organization
 
-#### 4. Connect to Hyperliquid WebSocket:
+### Connect to the Hyperliquid WebSocket
 
 ```javascript
 async connectHyperliquid() {
@@ -196,7 +213,70 @@ async connectHyperliquid() {
 * `error` - Handles connection errors
 * `close` - Handles disconnection
 
-#### 5. Subscribe to Data Streams:
+### Connect to HyperEVM via GetBlock
+
+The bot opens a second, optional connection to your GetBlock HyperEVM WebSocket endpoint and subscribes to new blocks with `eth_subscribe`. It runs only when `HYPEREVM_WSS` is set in `.env`.
+
+```javascript
+connectHyperEVM() {
+  if (!CONFIG.HYPEREVM_WSS || CONFIG.HYPEREVM_WSS.includes('<ACCESS_TOKEN>')) {
+    console.error('❌ Please configure your HyperEVM WebSocket endpoint!');
+    return;
+  }
+
+  console.log('Connecting to HyperEVM via GetBlock...');
+
+  this.#wsHyperEVM = new WebSocket(CONFIG.HYPEREVM_WSS);
+
+  this.#wsHyperEVM.on('open', () => {
+    console.log('✅ Connected to HyperEVM WebSocket');
+    this.#reconnectAttempts = 0;
+    this.#subscribeToHyperEVMBlocks();
+  });
+
+  this.#wsHyperEVM.on('message', (data) => this.#handleHyperEVMMessage(data));
+  this.#wsHyperEVM.on('error', (error) => console.error('HyperEVM WebSocket error:', error.message));
+  this.#wsHyperEVM.on('close', () => {
+    console.log('HyperEVM WebSocket closed');
+    this.#handleReconnect('hyperevm');
+  });
+}
+
+#subscribeToHyperEVMBlocks() {
+  // Subscribe to new block headers on HyperEVM
+  this.#wsHyperEVM.send(JSON.stringify({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'eth_subscribe',
+    params: ['newHeads']
+  }));
+
+  console.log('📡 Subscribed to HyperEVM new blocks');
+}
+
+#handleHyperEVMMessage(data) {
+  try {
+    const message = JSON.parse(data.toString());
+
+    // Subscription notifications carry the new block header in params.result
+    if (message.params?.result) {
+      const block = message.params.result;
+      console.log(`📦 New HyperEVM block: ${parseInt(block.number, 16)}`);
+    }
+  } catch (error) {
+    console.error('Error parsing HyperEVM message:', error.message);
+  }
+}
+```
+
+**HyperEVM connection:**
+
+* Uses the WebSocket endpoint you created on GetBlock
+* `eth_subscribe` with `newHeads` streams each new HyperEVM block
+* Block numbers arrive as hex strings, so `parseInt(block.number, 16)` converts them
+* Reconnects through the same `#handleReconnect` logic as the Hyperliquid connection
+
+### Subscribe to data streams
 
 ```javascript
 #subscribeToTrades() {
@@ -236,9 +316,9 @@ async connectHyperliquid() {
 * `trades` - Real-time trade executions
 * `l2Book` - Level 2 orderbook (buy/sell walls)
 
-#### 6. Handle Incoming Messages:
+### Handle incoming messages
 
-```java
+```javascript
 #handleHyperliquidMessage(data) {
   try {
     const message = JSON.parse(data.toString());
@@ -267,7 +347,7 @@ async connectHyperliquid() {
 * Route to the appropriate handler based on `channel` type
 * Graceful error handling with try-catch
 
-#### 7. Update Price Cache
+### Update the price cache
 
 ```javascript
 #updatePrices(midsData) {
@@ -286,7 +366,7 @@ async connectHyperliquid() {
 * Avoids repeated API calls
 * Provides a fallback when price data is missing
 
-#### 8. Analyze Trades for Whales
+### Analyze trades for whales
 
 ```javascript
 #analyzeTrade(trade) {
@@ -336,7 +416,7 @@ async connectHyperliquid() {
 * `hash` - Transaction hash
 * `tid` - Trade ID
 
-#### 9. Track Whale Addresses
+### Track whale addresses
 
 ```javascript
 #trackWhaleAddress(address, value, coin) {
@@ -369,7 +449,7 @@ async connectHyperliquid() {
 * First and last seen timestamps
 * Set of markets they trade in
 
-#### 10. Analyze Orderbook for Whale Walls
+### Analyze the order book for whale walls
 
 ```javascript
 #analyzeOrderbook(bookData) {
@@ -427,7 +507,7 @@ async connectHyperliquid() {
 * Can act as support (bids) or resistance (asks)
 * Indicate where whales are defending price levels
 
-#### 11. Send Trade Notifications
+### Send trade notifications
 
 ```javascript
 #notifyWhaleTrade(trade) {
@@ -482,7 +562,40 @@ ${trade.value >= 500000 ? '🚨 MEGA WHALE! 🚨' : ''}
 * Special highlight for mega trades ($500k+)
 * Optional Telegram integration
 
-#### 12. Implement Telegram Batching
+### Send whale wall notifications
+
+`#analyzeOrderbook` passes every whale-sized order it finds to `#notifyWhaleOrder`, which prints the wall and sends it to Telegram.
+
+```javascript
+#notifyWhaleOrder(coin, orders) {
+  const message = `
+🐳 WHALE WALL DETECTED! 🐳
+
+📈 ${coin} Orderbook
+
+${orders.map(o => 
+  `${o.side === 'BID' ? '🟢' : '🔴'} ${o.side}: $${o.price.toFixed(2)} × ${o.size.toFixed(2)} = $${o.value.toLocaleString()}`
+).join('\n')}
+
+🕐 ${new Date().toLocaleString()}
+    `;
+
+  console.log(message);
+
+  // Send to Telegram if configured
+  if (CONFIG.TELEGRAM_BOT_TOKEN && CONFIG.TELEGRAM_CHAT_ID) {
+    this.#sendTelegramMessage(message);
+  }
+}
+```
+
+**Whale wall alert:**
+
+* One line per large order: side, price, size and USD value
+* Green for bids (support), red for asks (resistance)
+* Goes through the same Telegram queue as trade alerts
+
+### Batch Telegram alerts
 
 ```javascript
 #addToBatch(alert) {
@@ -537,7 +650,7 @@ ${trade.value >= 500000 ? '🚨 MEGA WHALE! 🚨' : ''}
 * Combines multiple alerts into one clean summary
 * Configurable interval (default: 10 seconds)
 
-#### 13. Implement Telegram Queue System
+### Implement the Telegram queue
 
 ```javascript
 async #sendTelegramMessage(message) {
@@ -615,7 +728,7 @@ async #processTelegramQueue() {
 * Automatic retry on 429 errors
 * Non-blocking (uses async/await)
 
-#### 14. Test Telegram Connection
+### Test the Telegram connection
 
 ```javascript
 async #testTelegramConnection() {
@@ -645,7 +758,7 @@ async #testTelegramConnection() {
 * Sends test message
 * Provides helpful error messages
 
-#### 15. Implement Auto-Reconnection
+### Implement automatic reconnection
 
 ```javascript
 #handleReconnect(connection) {
@@ -674,7 +787,7 @@ async #testTelegramConnection() {
 * Caps at 30 seconds between tries
 * Separate handling for different connections
 
-#### 16. Generate Statistics Dashboard
+### Generate the statistics dashboard
 
 ```javascript
 #printWhaleStats() {
@@ -717,7 +830,7 @@ async #testTelegramConnection() {
 * Top 10 whales ranked by volume
 * Individual whale profiles with activity metrics
 
-#### 17. Create the Start Method
+### Create the start method
 
 ```javascript
 async start() {
@@ -765,7 +878,7 @@ stop() {
 4. Optionally connect to HyperEVM
 5. Start periodic statistics reporting
 
-#### 18. Initialize and Run the Bot
+### Initialize and run the bot
 
 ```javascript
 // Create bot instance
@@ -785,7 +898,7 @@ process.on('SIGINT', () => {
 * Closes WebSocket connections properly
 * Prevents data loss or hanging connections
 
-#### Running and Testing the Application
+## Run the application
 
 1. Open your terminal and run the following command:
 
@@ -843,7 +956,7 @@ Bot stopped
 
 <figure><img src="../.gitbook/assets/image (21).png" alt=""><figcaption></figcaption></figure>
 
-### Troubleshooting
+## Troubleshooting
 
 You may run into a **WebSocket 503** Error:
 
@@ -867,8 +980,15 @@ Then, restart the server.
 node index.js
 ```
 
-### Conclusion
+## Conclusion
 
-In this guide, you have successfully learn and built a **Hyperliquid Whale Tracker Bot** that monitors and alerts all whale trade activities — from major buys to large sell-offs — and even detects whale walls in the order book.
+In this guide, you have successfully learned and built a **Hyperliquid Whale Tracker Bot** that monitors and alerts all whale trade activities — from major buys to large sell-offs — and even detects whale walls in the order book.
 
 By integrating the **GetBlock WebSocket API**, you can rest assured of **fast, reliable, and real-time data delivery**, ensuring you never miss significant market movements.
+
+#### Additional resources
+
+* [GetBlock Dashboard](https://account.getblock.io/)
+* [GetBlock HyperEVM API reference](../api-reference/hyperliquid-hyperevm/)
+* [Telegram Bot API](https://core.telegram.org/bots/api)
+* [GitHub project repo](https://github.com/GetBlock-io/guides/tree/main/hyperliquid-whale-tracker)

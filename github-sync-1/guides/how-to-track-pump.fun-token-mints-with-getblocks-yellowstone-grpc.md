@@ -5,13 +5,13 @@ description: >-
 icon: rocket-launch
 ---
 
-# Tracking Pump.fun Token Mints in Real Time with GetBlock’s Yellowstone gRPC
+# How to Track Pump.fun Token Mints with GetBlock’s Yellowstone gRPC
 
 ### Overview
 
-Traditional blockchain monitoring relies on polling RPC endpoints every few seconds, which introduces significant latency (2-5 seconds) and checking for updates that may not exist.&#x20;
+Traditional blockchain monitoring relies on polling RPC endpoints every few seconds, which introduces significant latency (2-5 seconds) and checking for updates that may not exist.
 
-GetBlock's Yellowstone gRPC service solves this by streaming data from Solana validators in real time.&#x20;
+GetBlock's Yellowstone gRPC service solves this by streaming data from Solana validators in real time.
 
 Here is a comparison:
 
@@ -29,7 +29,7 @@ GetBlock provides access to Solana's Yellowstone Geyser gRPC plugin, delivering 
 * **No Infrastructure Needed:** GetBlock manages validators, updates, and monitoring across global data centers (Europe, USA, Asia)
 * **Simple Integration:** Standard HTTPS endpoint with token authentication, works with existing gRPC client libraries.
 
-In this guide, you will learn how to:&#x20;
+In this guide, you will learn how to:
 
 1. Connects to GetBlock's Yellowstone gRPC service
 2. Subscribes to all transactions involving Pump.fun's program
@@ -43,8 +43,8 @@ In this guide, you will learn how to:&#x20;
 
 Before you begin, ensure you have:
 
-* [Node.js ](https://nodejs.org/en) and npm installed
-* Basic knowledge of JavaScript&#x20;
+* [Node.js ](https://nodejs.org/en)and npm installed
+* Basic knowledge of JavaScript
 * A [GetBlock’s account](https://account.getblock.io/)
 * A Dedicated Solana Node subscription on GetBlock - Required for Yellowstone gRPC access
 
@@ -91,7 +91,7 @@ Once your node is live, you'll create an access token to authenticate your gRPC 
 
 1\. **Return to your dashboard**
 
-* Under your dedicated node dashboard, click on  "**My endpoints".**&#x20;
+* Under your dedicated node dashboard, click on "**My endpoints".**
 * Select **Yellowstone gRPC**
 * Click on **Add** to generate an access token
 
@@ -151,7 +151,7 @@ What these packages do:
 * [bs58@5.0.0 ](https://www.npmjs.com/package/bs58)- Encodes binary data to base58 format (Solana's address format). Version 5.0.0 supports vanilla js.
 
 {% hint style="info" %}
-`bs58@5.0.0`  because version 6.x + uses ES modules only, which don't work with vanilla js - `require()` statements.
+`bs58@5.0.0` because version 6.x + uses ES modules only, which don't work with vanilla js - `require()` statements.
 {% endhint %}
 
 #### Project Structure
@@ -159,7 +159,7 @@ What these packages do:
 Create the following files to have a basic structure for your project:
 
 ```bash
-├── pumpfun-monitor.js          // Main apllication
+├── pumpfun-monitor.js          // Main application
 └── .env                // Environment variables
 └── .gitignore          // Git ignore file
 ```
@@ -180,7 +180,7 @@ const bs58 = require("bs58");
 * `CommitmentLevel` Settings for choosing transaction confirmation speed
 * `bs58` for converting binary data into human-readable Solana addresses.
 
-2. Add your GetBlock configuration:&#x20;
+2. Add your GetBlock configuration:
 
 ```javascript
 // GetBlock Configuration
@@ -188,12 +188,12 @@ const ENDPOINT = "https://shared.eu-central-1.getblock.io";  // Your region's en
 const TOKEN = "YOUR_ACCESS_TOKEN";           // Your generated token
 ```
 
-**What this does:**&#x20;
+**What this does:**
 
-* Stores your GetBlock credentials.&#x20;
+* Stores your GetBlock credentials.
 
 {% hint style="danger" %}
-Replace **YOUR\_ACCESS\_TOKEN** with the actual token you generated in Step 1. &#x20;
+Replace **YOUR\_ACCESS\_TOKEN** with the actual token you generated in Step 1.
 
 If you chose a different region, use that endpoint instead (e.g., `https://shared.us-east-1.getblock.io/<ACCESS_TOKEN>` or `https://shared.ap-southeast-1.getblock.io/<ACCESS_TOKEN>`.
 {% endhint %}
@@ -208,7 +208,7 @@ const CREATE_DISCRIMINATOR = Buffer.from([24, 30, 200, 40, 5, 28, 7, 119]);
 
 **What this does:**
 
-* &#x20;`PUMPFUN_PROGRAM` - The unique program ID for Pump.fun on Solana
+* `PUMPFUN_PROGRAM` - The unique program ID for Pump.fun on Solana
 * `CREATE_DISCRIMINATOR` - The 8-byte identifier that marks token creation instructions (derived from hashing "global:create")
 
 4. Add statistics tracker:
@@ -227,9 +227,9 @@ What this does:
 
 #### Step 4: Build Data Parser Functions
 
-Now, you'll add a function to decode the binary data from Pump.fun's instruction format.&#x20;
+Now, you'll add a function to decode the binary data from Pump.fun's instruction format.
 
-1. Add string decoder:&#x20;
+1. Add string decoder:
 
 ```javascript
 function decodeString(buffer, offset) {
@@ -239,11 +239,11 @@ function decodeString(buffer, offset) {
 }
 ```
 
-**What this does:**&#x20;
+**What this does:**
 
 * Pump.fun stores strings as \[4 bytes for length]\[UTF-8 string data]. This function reads that format and returns both the string value and how many bytes were consumed.
 
-2.  Add Instruction Parser: <br>
+2.  Add Instruction Parser:<br>
 
     ```javascript
     function parseCreateInstruction(data) {
@@ -271,7 +271,7 @@ function decodeString(buffer, offset) {
     ```
 
     \
-    **What this does:**&#x20;
+    **What this does:**
 
 * Reads the token's metadata from Pump.fun's instruction data format. The data is organized like this:
   * **First 8 bytes:** Discriminator (identifies this as a "create" instruction)
@@ -310,7 +310,7 @@ The next step is to create a function that extracts account addresses to identif
 }
 </code></pre>
 
-**What this does:**&#x20;
+**What this does:**
 
 * Extracts three key addresses from the instruction:
   * accounts\[0] - The newly created token's mint address
@@ -323,7 +323,7 @@ These are defined by Pump.fun's program structure.
 
 ### Step 6: Add Instruction Verifier
 
-The next step is to verify the instruction:&#x20;
+The next step is to verify the instruction:
 
 ```javascript
 function isCreateInstruction(instruction, accountKeys) {
@@ -337,7 +337,7 @@ function isCreateInstruction(instruction, accountKeys) {
 }
 ```
 
-**What this does:**&#x20;
+**What this does:**
 
 * Verifies two things:
   * The instruction calling Pump.fun's program
@@ -349,7 +349,7 @@ Only instructions passing both checks are token creations.
 
 ### Step 7: Add Display Function
 
-The next step is to add a function that displays the data in a readable format:&#x20;
+The next step is to add a function that displays the data in a readable format:
 
 ```javascript
 function displayTokenMint(tokenData, signature, slot) {
@@ -379,7 +379,7 @@ function displayTokenMint(tokenData, signature, slot) {
 ```
 
 \
-**What this does:**&#x20;
+**What this does:**
 
 * Formats and displays all token information in a readable format
 * Updates statistics
@@ -387,10 +387,10 @@ function displayTokenMint(tokenData, signature, slot) {
 
 ### Step 8: Build the Main Monitor Function
 
-Now you'll create the core function that connects to GetBlock and processes blockchain data.&#x20;
+Now you'll create the core function that connects to GetBlock and processes blockchain data.
 
 {% hint style="warning" %}
-This section is broken into smaller parts for clarity.&#x20;
+This section is broken into smaller parts for clarity.
 {% endhint %}
 
 #### Part A: Start the Function and Connect
@@ -407,7 +407,7 @@ async function monitorPumpfunMints() {
       const stream = await client.subscribe();
 ```
 
-**What this does:**&#x20;
+**What this does:**
 
 * Creates a client connection to GetBlock using your credentials and opens a bi-directional streaming connection.
 
@@ -435,7 +435,7 @@ async function monitorPumpfunMints() {
 
 ```
 
-**What this does:**&#x20;
+**What this does:**
 
 * Tells GetBlock you only want transactions involving Pump.fun's program, with CONFIRMED commitment level (\~2-3 seconds, balanced speed/reliability).
 
@@ -462,7 +462,7 @@ stream.on("data", (message) => {
 ```
 
 \
-What this does:&#x20;
+What this does:
 
 * Processes each message from GetBlock - responds to keep-alive pings and extracts transaction data.
 
@@ -500,7 +500,7 @@ for (let i = 0; i < instructions.length; i++) {
 
 ```
 
-&#x20;What this does:&#x20;
+What this does:
 
 * For each instruction, it checks if it's a create, parses metadata, extracts addresses, and displays results.
 
@@ -516,7 +516,7 @@ for (let i = 0; i < instructions.length; i++) {
       stream.on("close", () => resolve());
 ```
 
-What this does:&#x20;
+What this does:
 
 * It handles stream errors and connection closures.
 
@@ -539,9 +539,9 @@ stream.write(request, (err) => {
 
 ```
 
-What this does:&#x20;
+What this does:
 
-* Sends your subscription request to GetBlock and confirms the connection is active.&#x20;
+* Sends your subscription request to GetBlock and confirms the connection is active.
 
 {% hint style="warning" %}
 This completes the `monitorPumpfunMints()` function - everything above is part of this one function in your `pumpfun-monitor.js` file.
@@ -563,7 +563,7 @@ async function main() {
 }
 ```
 
-What this does:&#x20;
+What this does:
 
 * Runs your monitor and automatically restarts it if it crashes.
 
@@ -579,9 +579,9 @@ process.on('SIGINT', () => {
 main();
 ```
 
-What this does:&#x20;
+What this does:
 
-* Handles `Ctrl+C`  to show final statistics before shutdown.
+* Handles `Ctrl+C` to show final statistics before shutdown.
 
 ### Step 10: Run Your Monitor
 
@@ -602,7 +602,7 @@ Waiting for new token mints...
 ✅ Subscription active - monitoring blockchain...
 ```
 
-This means you're connected to GetBlock and monitoring is active.&#x20;
+This means you're connected to GetBlock and monitoring is active.
 
 #### When a Token Appears
 
@@ -633,17 +633,17 @@ When a new token appears, it displays like this:
 
 ```
 
-Congratulations 🎉, you've successfully created an application that tracks Pump.fun token minted.&#x20;
+Congratulations 🎉, you've successfully created an application that tracks Pump.fun token minted.
 
 ### Troubleshooting
 
-1. **Connection issues:**&#x20;
+1. **Connection issues:**
 
 ```
 Connection refused
 ```
 
-This means there is a connection glitch:&#x20;
+This means there is a connection glitch:
 
 * Verify your **ENDPOINT** and **TOKEN** in `pumpfun-monitor.js`
 * Check your GetBlock dashboard to confirm if the node is active
@@ -661,7 +661,7 @@ This means there is a connection glitch:&#x20;
 Failed to extract accounts
 ```
 
-&#x20;These warnings are normal. This means some transactions aren't structured.&#x20;
+These warnings are normal. This means some transactions aren't structured.
 
 ### Security Best Practices
 
@@ -684,9 +684,9 @@ Remember to add the `.env` file in your `.gitignore` file.
 
 ### Conclusion
 
-In this guide, you learn how to build a tracking application that monitors Pump.fun token minted using GetBlock Yellowstone gRPC. This guide explains the importance of using GetBlock Yellowstone gRPC, how to get your Yellowstone gRPC token, set up the application to get the expected result.&#x20;
+In this guide, you learn how to build a tracking application that monitors Pump.fun token minted using GetBlock Yellowstone gRPC. This guide explains the importance of using GetBlock Yellowstone gRPC, how to get your Yellowstone gRPC token, set up the application to get the expected result.
 
-It also explains how to troubleshoot some errors you may encounter and possible ways to enhance the security and maintainability of your applications.&#x20;
+It also explains how to troubleshoot some errors you may encounter and possible ways to enhance the security and maintainability of your applications.
 
 #### Additional Resources
 
@@ -694,3 +694,4 @@ It also explains how to troubleshoot some errors you may encounter and possible 
 * [GetBlock Yellowstone gRPC API](../add-ons/yellowstone-grpc-api/)
 * [Yellowstone gRPC GitHub](https://github.com/rpcpool/yellowstone-grpc)
 * [Pump.fun on Solscan](https://solscan.io/account/6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P)
+* [GitHub project repo](https://github.com/GetBlock-io/guides/tree/main/pumpfun-token-mint-monitor)

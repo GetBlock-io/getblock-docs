@@ -771,3 +771,4 @@ In this guide, you've built an app that listens to Pump.fun token migrations to 
 * [Solana Web3.js Documentation](https://solana-foundation.github.io/solana-web3.js/)
 * [Raydium SDK](https://github.com/raydium-io/raydium-sdk)
 * [Pump.fun Platform](https://pump.fun/)
+* [GitHub project repo](https://github.com/GetBlock-io/guides/tree/main/pumpfun-raydium-listener)
