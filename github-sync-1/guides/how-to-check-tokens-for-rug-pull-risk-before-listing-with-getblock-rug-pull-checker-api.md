@@ -4,13 +4,13 @@ description: >-
   Pull Checker API
 ---
 
-# How to Check Tokens For Rug Pull Risk Before Listing with GetBlock  Rug Pull Checker API
+# How to Check Tokens For Rug Pull Risk Before Listing with GetBlock Rug Pull Checker API
 
-Listing a token is a promise to your users: "we vetted this." But a contract can hide a honeypot that lets people buy and never sell, a mint function that dilutes holders overnight, or a 40% sell tax buried in the code — and the creator's wallet may have rugged three tokens already.&#x20;
+Listing a token is a promise to your users: "we vetted this." But a contract can hide a honeypot that lets people buy and never sell, a mint function that dilutes holders overnight, or a 40% sell tax buried in the code — and the creator's wallet may have rugged three tokens already.
 
 The **GetBlock Rug Pull Check API** runs both analyses at once: an AI-based probability assessment using the creator's and liquidity providers' on-chain history, _and_ a contract-level scan of taxes, owner privileges, honeypot traps, and holder concentration.
 
-In this guide, you'll build a **token-vetting gate that returns a clear GO/NO-GO verdict before you list a token (or before a user imports it), along** with the specific red flags that drove the decision.&#x20;
+In this guide, you'll build a **token-vetting gate that returns a clear GO/NO-GO verdict before you list a token (or before a user imports it), along** with the specific red flags that drove the decision.
 
 | Eyeballing the contract                     | Rug Pull Check gate                                 |
 | ------------------------------------------- | --------------------------------------------------- |
@@ -52,8 +52,8 @@ This endpoint is for **contracts only** — passing a wallet (EOA) returns empty
 
 ### Prerequisites
 
-* **Node.js 18+**&#x20;
-* A [**GetBlock account** ](https://account.getblock.io)
+* **Node.js 18+**
+* A [**GetBlock account**](https://account.getblock.io)
 * A [**Risk & Compliance API key**](https://www.account.getblock.io/products/address-audit#api-keys)
 * Basic JavaScript / TypeScript knowledge.
 
@@ -84,69 +84,6 @@ GETBLOCK_KEY="your_api_key_here"
 
 {% hint style="warning" %}
 Never commit your key. Use an environment variable or secrets manager, and rotate from the dashboard if it leaks.
-{% endhint %}
-{% endstep %}
-
-{% step %}
-Vet a known contract (USDT) to confirm your key and the endpoint:
-
-```bash
-curl -s -X POST https://services.getblock.io/v1/rug-pull/check \
-  -H "Authorization: Bearer $GETBLOCK_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "network": "ETH",
-    "contract_address": "0xdac17f958d2ee523a2206206994597c13d831ec7"
-  }'
-```
-
-| Field              | Value          | Notes                                                  |
-| ------------------ | -------------- | ------------------------------------------------------ |
-| `Authorization`    | `Bearer <key>` | Your Risk & Compliance API key.                        |
-| `network`          | `ETH`          | **Uppercase**: `ETH`, `BNB`, or `BASE`.                |
-| `contract_address` | token contract | **snake\_case** field name. EOAs return empty results. |
-
-A successful response (trimmed):
-
-{% code overflow="wrap" %}
-```json
-{
-  "data": {
-    "contractAddress": "0xdac17f958d2ee523a2206206994597c13d831ec7",
-    "chain": "ETH",
-    "status": "Not Fraud",
-    "probabilityFraud": "0.12",
-    "risk_score": 18,
-    "risk_status": "Low Risk",
-    "risk_indicators": {
-      "token_name": "Tether USD",
-      "token_symbol": "USDT",
-      "is_honeypot": 0,
-      "cannot_sell_all": 0,
-      "is_mintable": 1,
-      "buy_tax": 0,
-      "sell_tax": 0,
-      "is_open_source": 1,
-      "holder_count": "5500000",
-      "liquidity": 12000000,
-      "market_cap": 95000000000,
-      "is_in_dex": 1,
-      "holders": [
-        { "address": "0x5754…", "tag": "Binance", "percent": "0.18", "is_locked": 0 }
-      ]
-    },
-    "forensic_details": {
-      "contract_name": "TetherToken",
-      "is_open_source": 1,
-      "selfdestruct": 0
-    }
-  }
-}
-```
-{% endcode %}
-
-{% hint style="info" %}
-Numeric flags are `0` (clean) or `1` (detected). `buy_tax`/`sell_tax` are fractions (multiply by 100 for a percentage). `holder_count`, holder `percent`, and `probabilityFraud` come back as **strings**.
 {% endhint %}
 {% endstep %}
 
@@ -309,7 +246,7 @@ Create `index.js`:
 ```js
 import { vetToken } from "./vet.js";
 
-const TOKEN = "0xdac17f958d2ee523a2206206994597c13d831ec7"; // candidate token
+const TOKEN = "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984"; // candidate token (UNI)
 await vetToken(TOKEN, "eth");
 ```
 {% endcode %}
@@ -323,40 +260,30 @@ node index.js
 Expected output for a clean token:
 
 ```bash
-Token:    Tether USD (USDT)
-Contract: 0xdac17f958d2ee523a2206206994597c13d831ec7 [ETH]
+Token:    Uniswap (UNI)
+Contract: 0x1f9840a85d5af5bf1d1762f925bdaddc4201f984 [ETH]
 
 ── Risk model ────────────────────────────
 Verdict:     Not Fraud
-Risk status: Low Risk (score 18)
-AI rug prob: 0.12 (LOW)
+Risk status: Low Risk (score 1)
+AI rug prob: 0.043659661 (LOW)
 
 ── Market ────────────────────────────────
-Holders:   5500000
-Liquidity: $12,000,000
-Market cap: $95,000,000,000
+Holders:   409273
+Liquidity: $1,411,785.95
+Market cap: $4,099,536,384
 
 ── Red flags ─────────────────────────────
-  ✗ owner can mint new supply
+  none detected
 
-→ NO-GO — do not list
+→ GO — safe to list
 ```
 
 {% hint style="info" %}
-Notice the verdict is **NO-GO** even though the AI probability is LOW — the `is_mintable` flag tripped your policy. The two analyses are independent: a clean AI score does **not** cancel out a dangerous contract privilege. Tune `flags.js` to decide which privileges are dealbreakers for your platform.
+UNI passes both analyses, so the gate returns **GO**. The two analyses are independent: a token whose contract gives the owner powers such as minting new supply or pausing transfers trips `flags.js` and returns **NO-GO**, even when its AI probability is LOW. Tune `flags.js` to decide which privileges are dealbreakers for your platform.
 {% endhint %}
 {% endstep %}
 {% endstepper %}
-
-### Understanding the response
-
-| Field                        | Type                       | What it tells you                                                                  |
-| ---------------------------- | -------------------------- | ---------------------------------------------------------------------------------- |
-| `status`                     | `"Fraud"` \| `"Not Fraud"` | Top-level verdict.                                                                 |
-| `probabilityFraud`           | string `0–1`               | AI rug-pull probability (creator/LP behavior).                                     |
-| `risk_score` / `risk_status` | number / label             | Combined score and human label (e.g. "High Risk").                                 |
-| `risk_indicators`            | object                     | Code-level scan: taxes, honeypot, mint/owner rights, liquidity, `holders[]`.       |
-| `forensic_details`           | object                     | Contract findings: `is_open_source`, `selfdestruct`, `approval_abuse`, owner type. |
 
 ### Troubleshooting
 

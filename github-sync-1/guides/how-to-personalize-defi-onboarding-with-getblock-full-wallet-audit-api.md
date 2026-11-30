@@ -6,14 +6,14 @@ description: >-
 
 # How to Personalize DeFi Onboarding with GetBlock Full Wallet Audit API
 
-When a new user connects their wallet to your dApp, you already know more about them than any sign-up form could ask — it's all on-chain. Are they a cautious newcomer or a seasoned LP? Do they lend, trade, farm, or bridge? Have they ever touched a sanctioned address?&#x20;
+When a new user connects their wallet to your dApp, you already know more about them than any sign-up form could ask — it's all on-chain. Are they a cautious newcomer or a seasoned LP? Do they lend, trade, farm, or bridge? Have they ever touched a sanctioned address?
 
 The **GetBlock Full Wallet Audit API** reads a wallet's entire history and returns a behavioral profile: an experience score, predicted intentions, protocols used, AML screening, and tailored recommendations — all in one request.
 
-In this guide, you'll build a **smart onboarding flow** that does two jobs at once:&#x20;
+In this guide, you'll build a **smart onboarding flow** that does two jobs at once:
 
 1. It AML-screens the connecting wallet (and blocks it if it's fraudulent or sanctioned).
-2. Personalizes the experience based on who the wallet actually belongs to.&#x20;
+2. Personalizes the experience based on who the wallet actually belongs to.
 
 | Generic onboarding                   | Audit-driven onboarding                              |
 | ------------------------------------ | ---------------------------------------------------- |
@@ -53,9 +53,9 @@ The audit is a **deep** profile, not a quick screen. It works only with EOA wall
 
 ### Prerequisites
 
-* **Node.js 18+**&#x20;
+* **Node.js 18+**
 * A [**GetBlock account**](https://www.acount.getblock.io)
-* A [**Risk & Compliance API key** ](https://account.getblock.io/products/address-audit#api-keys)
+* A [**Risk & Compliance API key**](https://account.getblock.io/products/address-audit#api-keys)
 * Basic JavaScript / TypeScript knowledge.
 
 ### Project Setup
@@ -249,7 +249,7 @@ Expected output (for an experienced, clean wallet):
 ```bash
 ── AML screening ─────────────────────────
 Status:     Not Fraud
-Fraud prob: 0.0421858616 (LOW)
+Fraud prob: 0.4399061501 (MEDIUM)
 Sanctioned: no
 Flags:      none
 
@@ -257,7 +257,7 @@ Flags:      none
 Wallet age:    3730 days
 Balance:       $95,320.79
 Tx count:      19972
-Wallet rank:   20338
+Wallet rank:   20589
 Experience:    10/10
 Risk capacity: 5/10
 
@@ -291,19 +291,6 @@ Top protocols: sushiswap (72), uniswap (25), wrapped ether (11), 1inch (9), make
 {% endcode %}
 {% endstep %}
 {% endstepper %}
-
-### Understanding the response
-
-| Field                         | What it tells you            | How to use it                                         |
-| ----------------------------- | ---------------------------- | ----------------------------------------------------- |
-| `status` / `probabilityFraud` | Fraud verdict + score        | Gate onboarding before personalizing.                 |
-| `sanctionData`                | Sanctions-list matches       | Hard block on any `isSanctioned: true`.               |
-| `experience.Value`            | Sophistication, `0–10`       | Branch the onboarding track.                          |
-| `riskCapability`              | Risk capacity, `0–10`        | Tune default leverage / product surfacing.            |
-| `intention.Value`             | Predicted activities         | Lead with the user's likely intent (lend/trade/farm). |
-| `protocols`                   | Protocols used + counts      | Power "import your existing positions".               |
-| `recommendation.Value`        | Model suggestions            | Feed straight into your UI copy.                      |
-| `userDetails`                 | Age, balance, tx count, rank | Segment users; spot whales / newcomers.               |
 
 ### Troubleshooting
 

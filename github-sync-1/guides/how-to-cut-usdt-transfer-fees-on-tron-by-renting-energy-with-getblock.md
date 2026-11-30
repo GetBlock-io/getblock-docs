@@ -480,28 +480,6 @@ Rented Energy stays on the address for the full hour. If you send several USDT t
 {% endstep %}
 {% endstepper %}
 
-## Understanding the response
-
-`delegate-energy` returns the order as soon as it's on-chain:
-
-```json
-{
-  "data": {
-    "orderId": "0a6d59c4-9486-45b1-bf3f-74d075ad9b4c",
-    "status": "success",
-    "target_address": "TXBWFBixKeoDSXZUbMC3WwityH7SAxFmUY",
-    "resource_type": "energy",
-    "volume": 65000,
-    "duration": "1h",
-    "price_usd": "0.40",
-    "trx_spent": 2,
-    "txid": "63285f35942a0a8552fa7664b5fd8d4c2140640e9c766fe44fda7e01c97233df"
-  }
-}
-```
-
-<table data-search="false"><thead><tr><th>Field</th><th>Type</th><th>What it tells you</th></tr></thead><tbody><tr><td>orderId</td><td>string</td><td>ID to pass to <code>GET /orders/{order_id}</code></td></tr><tr><td>status</td><td>string</td><td><code>success</code> (200, delivered) or <code>accepted</code> (202, pending); <code>charged</code> once billed</td></tr><tr><td>target_address</td><td>string</td><td>Address that received the Energy</td></tr><tr><td>resource_type</td><td>string</td><td><code>energy</code> or <code>bandwidth</code></td></tr><tr><td>volume</td><td>integer</td><td>Energy delegated (on-chain it can show 1 unit less)</td></tr><tr><td>duration</td><td>string</td><td>Rental period — Energy returns to GetBlock when it ends</td></tr><tr><td>price_usd</td><td>string</td><td>What was charged — can differ from the <code>price-estimate</code> quote</td></tr><tr><td>trx_spent</td><td>number</td><td>TRX spent on the delegation; <code>0</code> while <code>accepted</code></td></tr><tr><td>txid</td><td>string</td><td>The delegation transaction — look it up on <a href="https://tronscan.org/">Tronscan</a></td></tr></tbody></table>
-
 ## Troubleshooting
 
 <table data-search="false"><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>HTTP 401</code> <code>Missing or invalid Authorization header</code></td><td>Missing, mistyped, or revoked Energy API key</td><td>Check <code>GETBLOCK_ENERGY_KEY</code>; create a new key under <strong>Settings → API Keys</strong></td></tr><tr><td><code>HTTP 400</code> <code>energy volume must be between 32000 and 5000000</code></td><td>Rental below the 32,000 minimum</td><td>The planner rounds up to 32,000 — check you didn't lower <code>MIN_ENERGY_ORDER</code></td></tr><tr><td><code>HTTP 400</code> <code>invalid duration, allowed: 15m, 1h, 1d, 3d, 7d, 14d</code></td><td>Unsupported duration such as <code>3h</code> or <code>12h</code></td><td>Use one of the listed values</td></tr><tr><td><code>HTTP 400</code> <code>Invalid target_address</code></td><td>Address isn't valid base58 TRON (<code>T…</code>, 34 characters)</td><td>Copy the address again; hex (<code>41…</code>) addresses aren't accepted</td></tr><tr><td><code>TRON node returned no result: {"jsonrpc":"2.0","error":{"code":-32600,"message":"Invalid Request"}}</code></td><td><code>TRON_RPC_URL</code> is a JSON-RPC endpoint; TronWeb calls the REST API (<code>/wallet/...</code>)</td><td>In <strong>RPC → Shared Node</strong>, create a TRON Mainnet endpoint with API Interface <strong>Full Node REST</strong> and use that URL</td></tr><tr><td><code>Request failed with status code 405</code> on <code>walletsolidity/...</code></td><td>A Full Node REST endpoint doesn't serve Solidity paths, and some TronWeb helpers (<code>trx.getAccount</code>, <code>trx.getTransactionInfo</code>) call them</td><td>Read through the full node with <code>tronWeb.fullNode.request("wallet/...")</code>, as <code>tron.js</code> does</td></tr><tr><td><code>HTTP 429</code> from the TRON node</td><td>Too many requests per second on a public or shared node</td><td>Use your GetBlock endpoint in <code>TRON_RPC_URL</code>; the planner already sends calls one at a time</td></tr><tr><td>Decision is <code>BURN</code></td><td>Rental quote is higher than the burn cost right now</td><td>Prices follow network demand — retry later, or send without renting</td></tr><tr><td>Transfer still burns TRX for Energy</td><td>Recipient never held USDT, so it used ~131K, not ~65K</td><td>The simulation handles this when the sender holds USDT; otherwise rent 131,000</td></tr><tr><td><code>SENDER_PRIVATE_KEY does not match &#x3C;from></code></td><td>The key in <code>.env</code> belongs to a different address</td><td>Use the private key of the <code>&#x3C;from></code> address</td></tr></tbody></table>

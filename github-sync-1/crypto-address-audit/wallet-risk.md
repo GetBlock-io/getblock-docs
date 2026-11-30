@@ -22,18 +22,7 @@ For a full behavioral profile (intentions, experience, protocols, transactions),
 
 ### Difference Between Wallet Risk And Wallet Audit
 
-| <p><br></p>                   | Wallet Risk Check                 | Wallet Audit                      |
-| ----------------------------- | --------------------------------- | --------------------------------- |
-| Response time                 | < 100ms                           | Several seconds                   |
-| Trust Score                   | Yes                               | Yes                               |
-| AML Screening (18 categories) | Yes                               | Yes                               |
-| Sanctions Check               | Yes                               | Yes                               |
-| Intentions (14 categories)    | No                                | Yes                               |
-| Experience / Risk Profile     | No                                | Yes                               |
-| Protocols / Categories        | No                                | Yes                               |
-| Wallet Overview / Rank        | No                                | Yes                               |
-| Networks                      | 5 (ETH, BNB, Base, Polygon, TRON) | 3 (ETH, BNB, Base)                |
-| When to use                   | Quick screening: allow / reject   | Deep analysis: who is this wallet |
+<table data-header-hidden data-search="false"><thead><tr><th></th><th></th><th></th></tr></thead><tbody><tr><td><br></td><td>Wallet Risk Check</td><td>Wallet Audit</td></tr><tr><td>Response time</td><td>&#x3C; 100ms</td><td>Several seconds</td></tr><tr><td>Trust Score</td><td>Yes</td><td>Yes</td></tr><tr><td>AML Screening (18 categories)</td><td>Yes</td><td>Yes</td></tr><tr><td>Sanctions Check</td><td>Yes</td><td>Yes</td></tr><tr><td>Intentions (14 categories)</td><td>No</td><td>Yes</td></tr><tr><td>Experience / Risk Profile</td><td>No</td><td>Yes</td></tr><tr><td>Protocols / Categories</td><td>No</td><td>Yes</td></tr><tr><td>Wallet Overview / Rank</td><td>No</td><td>Yes</td></tr><tr><td>Networks</td><td>5 (ETH, BNB, Base, Polygon, TRON)</td><td>3 (ETH, BNB, Base)</td></tr><tr><td>When to use</td><td>Quick screening: allow / reject</td><td>Deep analysis: who is this wallet</td></tr></tbody></table>
 
 ### How Predicted Trust Score is Calculated
 

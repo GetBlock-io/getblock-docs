@@ -10,10 +10,10 @@ This method checks a smart contract for rug pull indicators. Proxied to ChainAwa
 
 ## Body Parameters
 
-| Parameter         | Type    | Required | Description                                                   |
-| ----------------- | ------- | -------- | ------------------------------------------------------------- |
-| network           |  string | Yes      | The blockchain network to verify(ETH, BNB,POLY, TRON or BASE) |
-| contract\_address | string  | Yes      | the contract address                                          |
+| Parameter         | Type   | Required | Description                                                   |
+| ----------------- | ------ | -------- | ------------------------------------------------------------- |
+| network           | string | Yes      | The blockchain network to verify(ETH, BNB,POLY, TRON or BASE) |
+| contract\_address | string | Yes      | the contract address                                          |
 
 ## Request Example
 
@@ -24,7 +24,7 @@ This method checks a smart contract for rug pull indicators. Proxied to ChainAwa
 curl --location --request POST 'https://services.getblock.io/v1/rug-pull/check' \
 -- header 'Authorization: Bearer YOUR_API_KEY',
 --header 'Content-Type: application/json' \
---data-raw ' {  "network": "ETH", "contract_address": "0xdac17f958d2ee523a2206206994597c13d831ec7"}'
+--data-raw ' {  "network": "ETH", "contract_address": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"}'
 ```
 {% endcode %}
 {% endtab %}
@@ -109,38 +109,66 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 {% code overflow="wrap" %}
 ```json
 {
-    "data": {
-        "message": "Success",
-        "contractAddress": "0xdac17f958d2ee523a2206206994597c13d831ec7",
-        "pairAddress": null,
-        "contractCreatorAddress": "0x36928500bc1dcd7af6a2b4008875cc336b927d57",
-        "risk_score": 0,
-        "risk_status": null,
-        "risk_indicators": {},
-        "status": "Not Fraud",
-        "probabilityFraud": "0.0028322712",
-        "chain": "ETH",
-        "lastChecked": "2026-05-14T14:23:18.000Z",
-        "contractCreationTime": "2017-11-28T00:41:21.000Z",
-        "forensic_details": {
-            "owner": {
-                "owner_address": "0xc6cde7c39eb2f0f0095f41570af89efc2c1ea828",
-                "owner_name": "owner",
-                "owner_type": "contract"
-            },
-            "privilege_withdraw": 0,
-            "withdraw_missing": 0,
-            "is_open_source": 1,
-            "blacklist": 1,
-            "contract_name": "TetherToken",
-            "selfdestruct": 0,
-            "is_proxy": 0,
-            "approval_abuse": 0
-        },
-        "checked_times": 1,
-        "createdAt": "2025-09-04T04:55:17.000Z",
-        "updatedAt": "2026-05-14T14:23:20.000Z"
+  "data": {
+    "message": "Success",
+    "contractAddress": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+    "contractCreatorAddress": "0x41653c7d61609d856f29355e404f310ec4142cfb",
+    "status": "Not Fraud",
+    "probabilityFraud": "0.043659661",
+    "risk_score": 1,
+    "risk_status": "Low Risk",
+    "chain": "ETH",
+    "lastChecked": "2024-12-30T23:56:29.000Z",
+    "contractCreationTime": "2020-09-14T18:11:26.000Z",
+    "risk_indicators": {
+      "token_name": "Uniswap",
+      "token_symbol": "UNI",
+      "is_honeypot": 0,
+      "cannot_sell_all": 0,
+      "cannot_buy": 0,
+      "is_mintable": 0,
+      "hidden_owner": 0,
+      "can_take_back_ownership": 0,
+      "owner_change_balance": 0,
+      "transfer_pausable": 0,
+      "slippage_modifiable": 0,
+      "is_blacklisted": 0,
+      "buy_tax": 0,
+      "sell_tax": 0,
+      "is_open_source": 1,
+      "is_proxy": 0,
+      "holder_count": "409273",
+      "liquidity": 1411785.95,
+      "market_cap": 4099536384,
+      "is_in_dex": 0,
+      "lp_holders_locked": true,
+      "holders": [
+        {
+          "address": "0x1a9c8182c09f50c8318d769245bea52c32be35bc",
+          "tag": "",
+          "is_contract": 1,
+          "balance": "262247996.305835021033106178",
+          "percent": "0.262247996305835021",
+          "is_locked": 0
+        }
+      ]
+    },
+    "forensic_details": {
+      "owner": {
+        "owner_name": "minter",
+        "owner_address": "0x1a9c8182c09f50c8318d769245bea52c32be35bc",
+        "owner_type": "contract"
+      },
+      "privilege_withdraw": 0,
+      "withdraw_missing": 0,
+      "is_open_source": 1,
+      "blacklist": 0,
+      "contract_name": "Uni",
+      "selfdestruct": 0,
+      "is_proxy": 0,
+      "approval_abuse": 0
     }
+  }
 }
 ```
 {% endcode %}
@@ -164,8 +192,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 | ↳ `.blacklist`          | number (0/1)      | `0`                          | Indicates if the contract owner has the power to blacklist specific wallet addresses.                                                         |
 | ↳ `.approval_abuse`     | number (0/1)      | `0`                          | Indicates if the owner can potentially abuse token allowances/approvals given by users.                                                       |
 | ↳ \`.owner\*\*          | object            | _See sub-fields below_       | Details regarding the administrative ownership of the smart contract.                                                                         |
-|      ↳ `.owner_type`    | string            | `"contract"`                 | The type of owner account. Possible values: `"contract"` (Multi-sig/DAO/Other contract) or `"eoa"` (Externally Owned Account/Regular wallet). |
-|      ↳ `.owner_address` | string (nullable) | `null`                       | The public address of the owner. Returns `null` if the contract ownership has been renounced.                                                 |
+| ↳ `.owner_type`         | string            | `"contract"`                 | The type of owner account. Possible values: `"contract"` (Multi-sig/DAO/Other contract) or `"eoa"` (Externally Owned Account/Regular wallet). |
+| ↳ `.owner_address`      | string (nullable) | `null`                       | The public address of the owner. Returns `null` if the contract ownership has been renounced.                                                 |
 
 ## Error Handling
 

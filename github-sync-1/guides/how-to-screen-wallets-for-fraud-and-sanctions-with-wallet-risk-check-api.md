@@ -6,13 +6,13 @@ description: >-
 
 # How To Screen Wallets For Fraud and Sanctions With Wallet Risk Check API
 
-Before a bank wires money, it runs the recipient against a sanctions list. Before a payout API releases crypto, it should do the same — except on-chain you don't have a name to check, only an address. The **GetBlock Wallet Risk Check API** turns that address into a verdict:&#x20;
+Before a bank wires money, it runs the recipient against a sanctions list. Before a payout API releases crypto, it should do the same — except on-chain you don't have a name to check, only an address. The **GetBlock Wallet Risk Check API** turns that address into a verdict:
 
 1. a fraud probability
-2. a list of forensic red flags (mixer, phishing, theft attacks, fake KYC…),&#x20;
+2. a list of forensic red flags (mixer, phishing, theft attacks, fake KYC…),
 3. a direct sanctions list match — all in a single HTTP request.
 
-In this guide, you'll build a **pre-transaction screening gate**: a small Node.js function that screens a wallet _before_ you let a swap, withdrawal, or payout go through, and blocks anything that looks like fraud or lands on a sanctions list.&#x20;
+In this guide, you'll build a **pre-transaction screening gate**: a small Node.js function that screens a wallet _before_ you let a swap, withdrawal, or payout go through, and blocks anything that looks like fraud or lands on a sanctions list.
 
 | Without screening                           | With a Wallet Risk Check gate                 |
 | ------------------------------------------- | --------------------------------------------- |
@@ -58,7 +58,7 @@ The endpoint is **fast**: pre-calculated results return instantly, and a fresh r
 
 ## Prerequisites
 
-* **Node.js 18+**&#x20;
+* **Node.js 18+**
 * A [**GetBlock account**](https://account.getblock.io/)
 * A **Risk & Compliance API key.** Create one at [account.getblock.io/products/address-audit#api-keys](https://account.getblock.io/products/address-audit#api-keys).
 * Basic JavaScript / TypeScript knowledge.
@@ -232,11 +232,15 @@ Expected output for a clean wallet:
 
 ```bash
 Status:     Not Fraud
-Fraud prob: 0.0421858616 (LOW)
+Fraud prob: 0.4399061501 (MEDIUM)
 Sanctioned: no
 Flags:      none
 → Transaction ALLOWED
 ```
+
+{% hint style="info" %}
+A clean verdict can still come with a mid-range probability: this wallet has no AML flags and no sanctions match, but scores **MEDIUM**. The gate only blocks **HIGH**, so the transaction is allowed. Tune the thresholds in `riskLevel()` to your own risk appetite.
+{% endhint %}
 
 For a flagged wallet you'd instead see something like:
 
@@ -249,17 +253,6 @@ Flags:      money_laundering, sanctioned, mixer
 ```
 {% endstep %}
 {% endstepper %}
-
-### Understanding the response
-
-The fields you'll lean on most:
-
-| Field              | Type                       | What it tells you                                                                                                                                     |
-| ------------------ | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `status`           | `"Fraud"` \| `"Not Fraud"` | The API's binary verdict — use it as a hard block.                                                                                                    |
-| `probabilityFraud` | string `0–1`               | Continuous fraud score. Bucket it with `riskLevel()`.                                                                                                 |
-| `forensic_details` | object of `"0"`/`"1"`      | 19 categories: `mixer`, `phishing_activities`, `money_laundering`, `sanctioned`, `stealing_attack`, `fake_kyc`, `honeypot_related_address`, and more. |
-| `sanctionData`     | array                      | Sanctions-list matches. `isSanctioned: false` with null fields means _checked and cleared_.                                                           |
 
 ### Troubleshooting
 

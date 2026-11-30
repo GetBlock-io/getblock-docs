@@ -7,7 +7,7 @@ icon: shield-halved
 
 # How to Protect Your Transactions from MEV with GetBlock RPC
 
-Every transaction you send to a public blockchain waits in the mempool before it is mined, and while it waits, anyone can read it. Searchers run bots that scan that queue for trades worth exploiting — buying ahead of your swap to push the price up, selling into it afterward, or wrapping it in a pair of their own trades so you fill at the worst price in the block. This is Maximal Extractable Value, and on a DEX swap it comes straight out of your output.&#x20;
+Every transaction you send to a public blockchain waits in the mempool before it is mined, and while it waits, anyone can read it. Searchers run bots that scan that queue for trades worth exploiting — buying ahead of your swap to push the price up, selling into it afterward, or wrapping it in a pair of their own trades so you fill at the worst price in the block. This is Maximal Extractable Value, and on a DEX swap it comes straight out of your output.
 
 The frustrating part is that nothing in your code is wrong: the vulnerability is simply that your transaction was visible while pending(you can use [txpool\_content](../api-reference/bnb-smart-chain-bsc/txpool_content-bsc.md) to see pending transactions). Every one of those attacks depends on that visibility, and nothing else.
 
@@ -28,7 +28,7 @@ A `swap` command — `npm run swap -- --amount <BNB>` — built around a `main()
 * **Node.js 18+** — the project uses ES modules and top-level `async`.
 * A [**GetBlock account**](https://account.getblock.io) — free to create.
 * A [**BSC endpoint with MEV Protection**](https://docs.getblock.io/add-ons/mev-protection) — created in the dashboard, with the add-on enabled.
-* **A funded BSC wallet** — roughly $2 of BNB is plenty.&#x20;
+* **A funded BSC wallet** — roughly $2 of BNB is plenty.
 
 {% hint style="danger" %}
 Use a throwaway key, never a wallet holding real funds.
@@ -219,17 +219,6 @@ https://bscscan.com/tx/0xae41676f377227eb06ca63b3c004e24bad1e1561c3c743f32f90fa6
 The swap filled at `1.021778` USDT against an expected `1.021781` — a gap of three millionths of a USDT, and comfortably above the `1.016672` floor. There was no sandwich to absorb, because there was never a pending transaction for a bot to find.
 {% endstep %}
 {% endstepper %}
-
-## Understanding the response
-
-| Field            | Type           | What it tells you                                                                                                              |
-| ---------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `expected`       | decimal string | The router's quote for your input at current reserves, before any price movement.                                              |
-| `min received`   | decimal string | The floor your transaction enforces on-chain. The swap reverts rather than fill below this.                                    |
-| `wallet`         | address        | The account derived from `PRIVATE_KEY` that signs and receives.                                                                |
-| `tx`             | 32-byte hash   | The transaction hash, computed at signing and valid to look up once mined.                                                     |
-| `mined in block` | integer        | The block that included the swap, from the transaction receipt.                                                                |
-| `received`       | decimal string | Your actual fill, measured as the USDT balance difference across the swap. Compare it to `expected` to see your real slippage. |
 
 ## Troubleshooting
 
