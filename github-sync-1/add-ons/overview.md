@@ -6,7 +6,7 @@ description: >-
 
 # Overview
 
-An add-on extends your node with a capability that the standard JSON-RPC API does not provide: a second API layer, an address indexer, a bundler, a private mempool, or a real-time stream. Each add-on solves one specific problem that a standard node cannot solve on its own.
+An add-on extends your node with a capability that the standard JSON-RPC API does not provide: a second API layer, an address indexer, a bundler, a private mempool, an asset protocol, or a real-time stream. Each add-on solves one specific problem that a standard node cannot solve on its own.
 
 {% hint style="warning" %}
 Every add-on in this section is **blockchain-specific**: it exists for one chain or one family of chains, and the configurator offers it only when your node runs a chain it supports. For services that work on every blockchain, see [Extra Services for Dedicated Nodes](../extra-services-for-dedicated-nodes/overview.md).
@@ -21,11 +21,12 @@ Every add-on in this section is **blockchain-specific**: it exists for one chain
 | [ERC-4337](eip-4337.md)                       | Standard clients do not serve account-abstraction methods | EVM chains                 |
 | [Overlay Methods](overlay-methods.md)         | Data a contract never emitted does not exist on-chain     | EVM chains                 |
 | [MEV Protection](mev-protection.md)           | Bots see your transactions in the public mempool          | EVM chains                 |
+| [RGB](rgb.md)                                 | A Bitcoin node cannot issue, track, or validate tokens    | Bitcoin                    |
 | [Yellowstone gRPC API](yellowstone-grpc-api/) | Standard RPC and WebSockets report Solana events too late | Solana                     |
 
 ### What each add-on gives you
 
-#### 1. [Beacon API](beacon-api.md)&#x20;
+#### 1. [Beacon API](beacon-api.md)
 
 Since the Merge, an Ethereum node runs as two coupled clients: the execution layer, which processes transactions and serves the familiar `eth_*` methods, and the consensus layer, which runs Proof-of-Stake. A standard node only exposes the execution layer. The Beacon API add-on opens the consensus layer alongside it, so a single dedicated node answers both.
 
@@ -49,7 +50,11 @@ Overlay Methods is not a plugin on top of a standard node. It is a separate cust
 
 A pending transaction normally waits in the public mempool, where MEV bots watch for trades they can exploit — front-running your trade, sandwiching it between two of their own, or back-running the price gap it opens. Every one of those attacks depends on the bot seeing your transaction while it waits. MEV Protection routes your transactions through a private mempool, in partnership with Merkle, so a searcher never sees them and has nothing to attack.
 
-#### 6. [Yellowstone gRPC API](yellowstone-grpc-api/) — Solana
+#### 6. [RGB](rgb.md) — Bitcoin
+
+Bitcoin Script has no notion of a token, so a Bitcoin node cannot issue an asset, track who owns it, or validate a transfer. RGB adds that layer without changing Bitcoin: contract state stays off-chain with the parties who hold it, each receiver validates the history of what it receives, and every state change is bound to a Bitcoin UTXO, so Bitcoin's own rule that a UTXO is spent once prevents double-spending. Assets move on-chain or through Lightning channels.
+
+#### 7. [Yellowstone gRPC API](yellowstone-grpc-api/) — Solana
 
 Yellowstone gRPC is a high-performance Solana Geyser plugin, built by Triton One, that streams on-chain data directly from validators with millisecond-level latency—often hundreds of milliseconds faster than standard RPC or WebSocket APIs —and can handle millions of events per minute.
 

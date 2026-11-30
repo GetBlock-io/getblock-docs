@@ -69,6 +69,7 @@
 * [NBXplorer](add-ons/nbxplorer.md)
 * [Overlay Methods](add-ons/overlay-methods.md)
 * [MEV Protection](add-ons/mev-protection.md)
+* [RGB](add-ons/rgb.md)
 * [Yellowstone gRPC API](add-ons/yellowstone-grpc-api/README.md)
   * [Quickstart](add-ons/yellowstone-grpc-api/quickstart-guide.md)
 
