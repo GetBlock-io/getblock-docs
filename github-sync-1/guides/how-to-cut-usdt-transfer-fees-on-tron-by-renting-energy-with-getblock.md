@@ -10,7 +10,7 @@ Every USDT transfer on TRON executes a smart contract, and smart contracts consu
 
 The **GetBlock TRON Energy API** rents Energy to any TRON address for a USD fee, delivered on-chain in seconds. A 1-hour rental that covers one USDT transfer cost 1.2–1.9 TRX at the time of writing (November 2026), instead of the 6.5 TRX you would burn — roughly 70–80% less.
 
-In this guide, you'll build a **Node.js tool that plans a USDT transfer, compares the burn cost against a live rental quote, rents only the Energy that's missing, and then sends the USDT** with no TRX burned for Energy.
+_In this guide, you'll build a **Node.js tool that plans a USDT transfer, compares the burn cost against a live rental quote, rents only the Energy that's missing, and then sends the USDT** with no TRX burned for Energy._
 
 | Burning TRX                                           | Renting Energy with GetBlock               |
 | ----------------------------------------------------- | ------------------------------------------ |
@@ -443,6 +443,7 @@ node index.js <FROM_ADDRESS> <TO_ADDRESS> 1
 
 Expected output when the sender holds USDT and the recipient never has (the simulation returns the real \~130K cost):
 
+{% code overflow="wrap" %}
 ```bash
 USDT transfer: 1 USDT  TNXoiAJ3dct8Fjg4M9fkLFh9S2v9TXc32G → TXBWFBixKeoDSXZUbMC3WwityH7SAxFmUY
   Sender activated      yes
@@ -453,6 +454,7 @@ USDT transfer: 1 USDT  TNXoiAJ3dct8Fjg4M9fkLFh9S2v9TXc32G → TXBWFBixKeoDSXZUbM
   Rental cost (1h)      1.41 TRX ($0.46) for 67,000 Energy
   Decision              RENT — saves 78%
 ```
+{% endcode %}
 
 The sender already had 65,043 Energy, so the tool rents only the missing 67,000 instead of the full 131,000.
 
@@ -464,11 +466,13 @@ node index.js <FROM_ADDRESS> <TO_ADDRESS> 1 --rent --send
 
 The `--rent` step prints the order as it moves to `charged`. For example, renting 65,000 Energy to an address that had none:
 
+{% code overflow="wrap" %}
 ```bash
 Rented 65,000 Energy — order 0a6d59c4-9486-45b1-bf3f-74d075ad9b4c, status success
   Order charged: $0.40, txid 63285f35942a0a8552fa7664b5fd8d4c2140640e9c766fe44fda7e01c97233df
   Energy now available  64,999
 ```
+{% endcode %}
 
 Note the 1-unit rounding — that's why the planner adds a 1,000-unit buffer.
 
