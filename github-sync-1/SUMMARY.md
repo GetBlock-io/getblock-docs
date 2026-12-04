@@ -304,7 +304,6 @@
 * [How to Stream Robinhood Chain Stock Token Activity With GetBlock Data Stream](guides/how-to-stream-robinhood-chain-stock-token-activity-with-getblock-data-stream.md)
 * [How to Research Pump.fun Token Graduation with GetBlock Market SQL](guides/how-to-research-pump.fun-token-graduation-with-getblock-market-sql.md)
 * [How to Parse Solana DEX Swaps in Rust with GetBlock RPC](guides/how-to-parse-solana-dex-swaps-in-rust-with-getblock-rpc.md)
-* [How to Parse Solana DEX Swaps in Rust with GetBlock RPC](guides/how-to-parse-solana-dex-swaps-in-rust-with-getblock-rpc-1.md)
 
 ## API REFERENCE
 

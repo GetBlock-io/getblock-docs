@@ -6,7 +6,7 @@ description: >-
 
 # How to Parse Solana DEX Swaps in Rust with GetBlock RPC
 
-Every Solana block holds hundreds of transactions, and a large share of them are swaps on Raydium, Orca, Meteora, Pump.fun, PumpSwap or Jupiter. A raw block does not say which ones are swaps: it gives you account keys, program IDs and balance arrays, not "**this wallet sold 1 SOL for 35,000 tokens".**&#x20;
+Every Solana block holds hundreds of transactions, and a large share of them are swaps on Raydium, Orca, Meteora, Pump.fun, PumpSwap or Jupiter. A raw block does not say which ones are swaps: it gives you account keys, program IDs and balance arrays, not "this wallet sold 1 SOL for 35,000 tokens".&#x20;
 
 The usual answer is to decode each DEX's instruction layout, which means a separate decoder per program, and the code breaks every time a program upgrades. Jupiter makes it harder still, because a single route calls several venues through inner instructions. Most projects that only need to know who traded what end up maintaining far more decoding code than they wanted.
 
@@ -61,7 +61,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
 ```
 {% endcode %}
 
-`reqwest` is built with `rustls-tls` instead of the default OpenSSL backend, so the project compiles without system TLS libraries. `clap`'s `env` feature lets the endpoint come from an environment variable.
+`reqwest` is built with `rustls-tls` instead of the default OpenSSL backend, so the project compiles without system TLS libraries.
 {% endstep %}
 
 {% step %}
@@ -79,9 +79,57 @@ Export it so the program can read it:
 export GETBLOCK_URL="https://shared.eu-central-1.getblock.io/<ACCESS_TOKEN>/"
 ```
 
+The program reads the endpoint only from `GETBLOCK_URL` and has no `--url` flag. A flag would leave the access token in your shell history and in the process list, where other users on the machine can see it.
+
 {% hint style="warning" %}
 The access token is part of the URL, so treat the whole URL as a secret. Do not commit it or paste it into logs.
 {% endhint %}
+{% endstep %}
+
+{% step %}
+### Make a raw request
+
+Before writing any Rust, check what the node returns. First ask for the latest confirmed slot:
+
+```bash
+curl -s "$GETBLOCK_URL" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"getSlot","params":[{"commitment":"confirmed"}]}'
+```
+
+```json
+{"jsonrpc":"2.0","result":477432666,"id":1}
+```
+
+Then fetch that block with the exact settings the program uses:
+
+```bash
+curl -s "$GETBLOCK_URL" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "getBlock",
+    "params": [477432666, {
+      "encoding": "jsonParsed",
+      "transactionDetails": "full",
+      "rewards": false,
+      "maxSupportedTransactionVersion": 1,
+      "commitment": "confirmed"
+    }]
+  }'
+```
+
+| Parameter                        | Type     | Description                                                                                                                                                                               |
+| -------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `slot`                           | `u64`    | The slot to fetch. The first element of `params`.                                                                                                                                         |
+| `encoding`                       | `string` | `jsonParsed` returns account keys as objects with a `signer` flag, and token balances with owner and mint.                                                                                |
+| `transactionDetails`             | `string` | `full` includes each transaction's message and `meta`, which holds the balance arrays this guide relies on.                                                                               |
+| `rewards`                        | `bool`   | `false` drops the block rewards list, which the parser does not need.                                                                                                                     |
+| `maxSupportedTransactionVersion` | `number` | The highest transaction version your client can read. Set it to `1`: mainnet blocks contain v1 transactions, and with a lower value the node rejects the whole block with error `-32015`. |
+| `commitment`                     | `string` | `confirmed` reads a block as soon as a supermajority has voted on it, without waiting for finalization.                                                                                   |
+
+Each transaction in the response has the two parts the parser uses: `transaction.message` (the signers and the programs called) and `meta` (balances before and after).
 {% endstep %}
 
 {% step %}
@@ -217,8 +265,9 @@ Create `src/rpc.rs`. It wraps two methods, `getSlot` and `getBlock`, around a si
 //! getBlock over a GetBlock JSON-RPC endpoint.
 
 use crate::block::Block;
-use anyhow::{anyhow, Context, Result};
+use anyhow::{anyhow, bail, Context, Result};
 use serde_json::json;
+use std::time::Duration;
 
 pub struct Rpc {
     url: String,
@@ -227,11 +276,20 @@ pub struct Rpc {
 
 impl Rpc {
     /// `url` looks like `https://shared.eu-central-1.getblock.io/<ACCESS_TOKEN>/`
-    pub fn new(url: impl Into<String>) -> Self {
-        Self {
-            url: url.into(),
-            http: reqwest::Client::new(),
+    pub fn new(url: impl Into<String>) -> Result<Self> {
+        let url = url.into();
+        // The access token travels in the URL, so never send it unencrypted.
+        if !url.starts_with("https://") {
+            bail!("the endpoint URL must start with https://");
         }
+        // Without timeouts, a node that stops answering would hang the program
+        // forever. A full block can take several seconds, so allow 60 s per call.
+        let http = reqwest::Client::builder()
+            .connect_timeout(Duration::from_secs(10))
+            .timeout(Duration::from_secs(60))
+            .build()
+            .context("building HTTP client")?;
+        Ok(Self { url, http })
     }
 
     async fn call(&self, method: &str, params: serde_json::Value) -> Result<serde_json::Value> {
@@ -290,7 +348,11 @@ impl Rpc {
 
 Skipped slots are normal on Solana: a leader can miss its slot, and no block is produced. The node answers those with error `-32007` or `-32009`, and `get_block` turns them into `None` so the caller can move on.
 
-`call` also strips the URL from every HTTP error with `without_url()`. By default `reqwest` includes the request URL in its error message, and with GetBlock that URL contains your access token.
+Three safeguards protect the access token in the URL and keep the program from stalling:
+
+* `new` refuses any URL that does not start with `https://`, so the token is never sent unencrypted.
+* The client has a 10-second connect timeout and a 60-second limit per call. Without them, a node that stops answering would hang the program forever.
+* `call` strips the URL from every HTTP error with `without_url()`. By default `reqwest` includes the request URL in its error message, and with GetBlock that URL contains your access token.
 {% endstep %}
 
 {% step %}
@@ -437,21 +499,21 @@ pub mod swap;
 ```
 {% endcode %}
 
-Then replace `src/main.rs`. With `--slot` it parses one block and exits. Without it, it follows the tip: it polls `getSlot`, reads every new slot in order, and retries a slot up to five times, because a slot can be reported before its block is readable.
+Then replace `src/main.rs`. It reads the endpoint from `GETBLOCK_URL`, and `short` trims addresses for display without panicking on an unexpected string. With `--slot` it parses one block and exits. Without it, it follows the tip: it polls `getSlot`, reads every new slot in order, and retries a slot up to five times, because a slot can be reported before its block is readable.
 
 {% code title="src/main.rs" overflow="wrap" %}
 ```rust
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::Parser;
 use getblock_swap_parser::{rpc::Rpc, swap};
 use std::time::Duration;
 
+/// The endpoint is read only from the GETBLOCK_URL environment variable, never
+/// from a flag: a flag would leave the access token in shell history and in the
+/// process list.
 #[derive(Parser)]
-#[command(about = "Stream parsed DEX and launchpad swaps from a GetBlock Solana endpoint")]
+#[command(about = "Stream parsed DEX and launchpad swaps from a GetBlock Solana endpoint.\nSet GETBLOCK_URL to your endpoint, e.g. https://shared.eu-central-1.getblock.io/<ACCESS_TOKEN>/")]
 struct Args {
-    /// GetBlock endpoint, e.g. https://shared.eu-central-1.getblock.io/<ACCESS_TOKEN>/  (or set GETBLOCK_URL)
-    #[arg(long, env = "GETBLOCK_URL")]
-    url: String,
     /// Parse a single slot and exit. Without this, follow the chain tip.
     #[arg(long)]
     slot: Option<u64>,
@@ -460,15 +522,21 @@ struct Args {
     venue: Option<String>,
 }
 
+/// The first `n` characters of `s`, or all of `s` if it is shorter. Unlike
+/// `&s[..n]`, this never panics on a short or unexpected string from the node.
+fn short(s: &str, n: usize) -> &str {
+    s.get(..n).unwrap_or(s)
+}
+
 fn print(slot: u64, s: &swap::Swap) {
     println!(
         "slot {slot} {} {} sold {:.6} {} for {:.6} {} ({})",
         s.venues.join("+"),
-        &s.trader[..8],
+        short(&s.trader, 8),
         s.sold_ui(),
-        &s.sold_mint[..6],
+        short(&s.sold_mint, 6),
         s.bought_ui(),
-        &s.bought_mint[..6],
+        short(&s.bought_mint, 6),
         &s.signature
     );
 }
@@ -476,7 +544,9 @@ fn print(slot: u64, s: &swap::Swap) {
 #[tokio::main]
 async fn main() -> Result<()> {
     let a = Args::parse();
-    let rpc = Rpc::new(a.url);
+    let url = std::env::var("GETBLOCK_URL")
+        .context("set GETBLOCK_URL to your GetBlock Solana endpoint")?;
+    let rpc = Rpc::new(url)?;
     let show = |slot: u64, swaps: Vec<swap::Swap>| {
         for s in swaps.iter().filter(|s| {
             a.venue
@@ -654,8 +724,7 @@ cargo run --release -- --venue Pump.fun
 
 Each line shows the slot, the venues, the first 8 characters of the trader's address, the amounts with the first 6 characters of each mint, and the transaction signature:
 
-{% code overflow="wrap" %}
-```bash
+```
 slot 477432666 PumpSwap 2xpwn1DK sold 0.053351 So1111 for 40479.302395 2qvMaV (2YwZUG3xTdWLTf6j1iN2z89YXgf3y66bnSRoRa3TdkU6RWMuESF5v3yGSR4teJY6vU6arjW9uuo67kXexhLpvFVb)
 slot 477432666 PumpSwap CBKNgGrL sold 1.425669 So1111 for 581398.412125 26DKbU (58Fe68D629ZZJqDDdsG1KosEW8KgLXNmnvGFodU2dZZ2LxVG7BNDWXmcUQrzfxgs4XHN18xGpweUN2RededLv895)
 slot 477432666 PumpSwap 2EdQSkmH sold 0.783668 So1111 for 57235.090397 CeoEJB (WW1Zqjt7QoLaNV84PUdaV4R8pDURVQpnNjZni9QfPKZkGk89cNfPg2ZeqK6LRF82rxV5tiNDQXc4PkEKaS18ntu)
@@ -664,7 +733,6 @@ slot 477432666 Jupiter v6+Orca Whirlpool+PumpSwap 3rZdG9N1 sold 0.155000 So1111 
 slot 477432666 PumpSwap GMAXJmMi sold 0.001552 So1111 for 148.874890 3g1eBH (pBPFB1cHWFJibLdWpriKftTotYAbRLVXSx8K3wf1dUQ9tWNrXwuy5Z42fncXyhpfvh7icpe94GP5bJyYv5KEAiK)
 ...
 ```
-{% endcode %}
 
 `So1111` is wrapped SOL, which includes native SOL.
 
@@ -676,7 +744,7 @@ A full Solana block is several megabytes of JSON, and `getBlock` can take second
 
 ## Troubleshooting
 
-<table data-search="false"><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>rpc error: {"code":-32015,"message":"Transaction version (1) is not supported..."}</code></td><td><code>maxSupportedTransactionVersion</code> is <code>0</code> or missing</td><td>Set it to <code>1</code> in <code>src/rpc.rs</code>. Mainnet blocks contain v1 transactions.</td></tr><tr><td><code>error: the following required arguments were not provided: --url &#x3C;URL></code></td><td><code>GETBLOCK_URL</code> is not set in this shell</td><td>Run <code>export GETBLOCK_URL=...</code> again, or pass <code>--url</code> on the command line.</td></tr><tr><td><code>HTTP status client error (401 Unauthorized)</code></td><td>The access token is wrong or was deleted, or the host is for a different region than the token</td><td>Copy the full endpoint URL again from the GetBlock dashboard, host included. The node's response body reads <code>Unknown token</code>.</td></tr><tr><td><code>HTTP status client error (429 Too Many Requests)</code></td><td>Following the tip sends a <code>getBlock</code> for every slot and exceeds your plan's request rate</td><td>Use <code>--slot</code> for one-off checks, or move to a plan with a higher rate limit.</td></tr><tr><td><code>slot N was skipped or is not available</code></td><td>No block was produced in that slot</td><td>Nothing to fix: skipped slots are normal on Solana. Try the next slot.</td></tr><tr><td><code>rpc error: {"code":-32001,"message":"Block N cleaned up, does not exist on node. First available block: ..."}</code></td><td>The slot is older than the history the node keeps</td><td>Pass a slot at or after the <code>First available block</code> in the message.</td></tr><tr><td>A slot prints nothing</td><td>The block had no swaps on the listed venues, or <code>--venue</code> does not match a label</td><td>Check the spelling and case against <code>src/programs.rs</code>, for example <code>Pump.fun</code>.</td></tr><tr><td>The printed slot numbers fall further behind the tip</td><td>Blocks are fetched one at a time, and a full block can take several seconds to download, while Solana produces a new slot about every 400 ms</td><td>Run it close to your endpoint's region, fetch several slots concurrently, or switch to a gRPC stream for live data.</td></tr><tr><td>A trade you expected is missing</td><td>The trader used a separate signer wallet, or the swap was paid for by a relayer</td><td>The parser credits the fee payer only. See the limits in the project README.</td></tr></tbody></table>
+<table data-search="false"><thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody><tr><td><code>rpc error: {"code":-32015,"message":"Transaction version (1) is not supported..."}</code></td><td><code>maxSupportedTransactionVersion</code> is <code>0</code> or missing</td><td>Set it to <code>1</code> in <code>src/rpc.rs</code>. Mainnet blocks contain v1 transactions.</td></tr><tr><td><code>Error: set GETBLOCK_URL to your GetBlock Solana endpoint</code></td><td><code>GETBLOCK_URL</code> is not set in this shell</td><td>Run <code>export GETBLOCK_URL=...</code> again in the same terminal.</td></tr><tr><td><code>Error: the endpoint URL must start with https://</code></td><td>The URL was copied without its scheme, or with <code>http://</code></td><td>Use the full <code>https://</code> URL from the dashboard.</td></tr><tr><td><code>operation timed out</code></td><td>The node did not answer within the connect or request timeout</td><td>Check your network and the endpoint's region, then retry.</td></tr><tr><td><code>HTTP status client error (401 Unauthorized)</code></td><td>The access token is wrong or was deleted, or the host is for a different region than the token</td><td>Copy the full endpoint URL again from the GetBlock dashboard, host included. The node's response body reads <code>Unknown token</code>.</td></tr><tr><td><code>HTTP status client error (429 Too Many Requests)</code></td><td>Following the tip sends a <code>getBlock</code> for every slot and exceeds your plan's request rate</td><td>Use <code>--slot</code> for one-off checks, or move to a plan with a higher rate limit.</td></tr><tr><td><code>slot N was skipped or is not available</code></td><td>No block was produced in that slot</td><td>Nothing to fix: skipped slots are normal on Solana. Try the next slot.</td></tr><tr><td><code>rpc error: {"code":-32001,"message":"Block N cleaned up, does not exist on node. First available block: ..."}</code></td><td>The slot is older than the history the node keeps</td><td>Pass a slot at or after the <code>First available block</code> in the message.</td></tr><tr><td>A slot prints nothing</td><td>The block had no swaps on the listed venues, or <code>--venue</code> does not match a label</td><td>Check the spelling and case against <code>src/programs.rs</code>, for example <code>Pump.fun</code>.</td></tr><tr><td>The printed slot numbers fall further behind the tip</td><td>Blocks are fetched one at a time, and a full block can take several seconds to download, while Solana produces a new slot about every 400 ms</td><td>Run it close to your endpoint's region, fetch several slots concurrently, or switch to a gRPC stream for live data.</td></tr><tr><td>A trade you expected is missing</td><td>The trader used a separate signer wallet, or the swap was paid for by a relayer</td><td>The parser credits the fee payer only. See the limits in the project README.</td></tr></tbody></table>
 
 ## Conclusion
 
