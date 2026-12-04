@@ -2,6 +2,7 @@
 description: >-
   Fetch Solana blocks from a GetBlock endpoint in Rust and turn them into a  
   stream of swaps on Raydium, Orca, Meteora, Pump.fun, PumpSwap and Jupiter.
+hidden: true
 ---
 
 # How to Parse Solana DEX Swaps in Rust with GetBlock RPC
