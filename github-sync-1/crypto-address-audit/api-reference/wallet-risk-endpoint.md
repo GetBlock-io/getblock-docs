@@ -10,10 +10,10 @@ This method performs a quick risk score check on a wallet address. Supports more
 
 ## Body Parameters
 
-| Parameter | Type    | Required | Description                                                   |
-| --------- | ------- | -------- | ------------------------------------------------------------- |
-| network   |  string | Yes      | The blockchain network to verify(ETH, BNB,POLY, TRON or BASE) |
-| address   | string  | Yes      | the wallet address                                            |
+| Parameter | Type   | Required | Description                                                   |
+| --------- | ------ | -------- | ------------------------------------------------------------- |
+| network   | string | Yes      | The blockchain network to verify(ETH, BNB,POLY, TRON or BASE) |
+| address   | string | Yes      | the wallet address                                            |
 
 ## Request Example
 
@@ -22,9 +22,9 @@ This method performs a quick risk score check on a wallet address. Supports more
 {% code overflow="wrap" %}
 ```bash
 curl --location --request POST 'https://services.getblock.io/v1/wallet-audit/check' \
--- header 'Authorization: Bearer YOUR_API_KEY',
+--header 'Authorization: Bearer YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
---data-raw ' {  "network": "ETH", "address": "0xa45f...a675"}'
+--data-raw ' {  "network": "ETH", "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"}'
 ```
 {% endcode %}
 {% endtab %}
@@ -34,7 +34,7 @@ curl --location --request POST 'https://services.getblock.io/v1/wallet-audit/che
 import axios from "axios";
 
 const data = 
-  {  "network": "ETH", "address": "0xa45f...a675"};
+  {  "network": "ETH", "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"};
 
 const config = {
   method: "post",
@@ -60,7 +60,7 @@ import json
 
 url = "https://services.getblock.io/v1/wallet-audit/check"
 
-payload = json.dumps({  "network": "ETH", "address": "0xa45f...a675"})
+payload = json.dumps({  "network": "ETH", "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"})
 
 headers = {
       "Authorization": "Bearer YOUR_API_KEY",
@@ -81,12 +81,12 @@ use serde_json::json;
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = Client::new();
 
-    let payload = json!({  "network": "ETH", "address": "0xa45f...a675"});
+    let payload = json!({  "network": "ETH", "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"});
 
     let response = client
         .post("https://services.getblock.io/v1/wallet-audit/check")
         .header("Content-Type", "application/json")
-        .header("Authorization: "Bearer YOUR_API_KEY")
+        .header("Authorization", "Bearer YOUR_API_KEY")
         .json(&payload)
         .send()
         .await?;

@@ -22,7 +22,7 @@ This method checks a smart contract for rug pull indicators. Proxied to ChainAwa
 {% code overflow="wrap" %}
 ```bash
 curl --location --request POST 'https://services.getblock.io/v1/rug-pull/check' \
--- header 'Authorization: Bearer YOUR_API_KEY',
+--header 'Authorization: Bearer YOUR_API_KEY' \
 --header 'Content-Type: application/json' \
 --data-raw ' {  "network": "ETH", "contract_address": "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984"}'
 ```
@@ -89,7 +89,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let response = client
         .post("https://services.getblock.io/v1/rug-pull/check")
         .header("Content-Type", "application/json")
-        .header("Authorization: "Bearer YOUR_API_KEY")
+        .header("Authorization", "Bearer YOUR_API_KEY")
         .json(&payload)
         .send()
         .await?;
