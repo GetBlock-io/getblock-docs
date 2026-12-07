@@ -1,4 +1,10 @@
-# Run check via API
+---
+description: >-
+  Learn how to make use of Crypto AML through your API for wallet and
+  transactions
+---
+
+# Run a check via API
 
 ## Using the AML API
 

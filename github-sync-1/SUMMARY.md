@@ -101,7 +101,7 @@
 * [Overview](crypto-aml/overview.md)
 * [How Risk Scoring Works](crypto-aml/how-risk-scoring-works.md)
 * [Run a check in the dashboard](crypto-aml/run-a-check-in-the-dashboard.md)
-* [Run check via API](crypto-aml/run-check-via-api.md)
+* [Run a check via API](crypto-aml/run-check-via-api.md)
 * [Taxonomy](crypto-aml/taxonomy.md)
 
 ## Crypto Address Audit
