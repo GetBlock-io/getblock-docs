@@ -20,7 +20,7 @@ https://services.getblock.io/v1/aml
 | ----------- | -------------------- | ---------------------------------------------------------------------- |
 | Wallet      | `POST /wallet-check` | Screens the wallet across all supported assets on the selected network |
 | Transaction | `POST /tx-check`     | Screens one selected asset transfer within a transaction               |
-| Usage       | `GET /aml/usage`     | Returns the account’s remaining AML checks; free                       |
+| Usage       | `GET /usage`         | Returns the account’s remaining AML checks; free                       |
 
 Both check endpoints (`wallet-check` and `tx-check`):
 
@@ -76,7 +76,7 @@ The wallet endpoint does not accept an `asset` or currency-tag parameter.
 #### Request
 
 ```http
-POST /v1/aml/wallet-check
+POST /wallet-check
 ```
 
 ```bash
@@ -91,6 +91,7 @@ curl -X POST "https://services.getblock.io/v1/aml/wallet-check" \
 
 #### Response
 
+{% code overflow="wrap" %}
 ```json
 {
   "data": {
@@ -223,6 +224,7 @@ curl -X POST "https://services.getblock.io/v1/aml/wallet-check" \
   }
 }
 ```
+{% endcode %}
 
 #### Reading a wallet report
 
@@ -261,7 +263,7 @@ For example, an Ethereum transaction may contain both ETH and USDT transfers. Sc
 #### Request
 
 ```http
-POST /v1/aml/tx-check
+POST /tx-check
 ```
 
 ```bash
@@ -363,11 +365,12 @@ The request is read-only and free: it does not consume a check.
 #### Request
 
 ```http
-GET /v1/aml/usage
+GET /usage
 ```
 
-```javascript
-//The endpoint takes no query parameters and no request body.
+The endpoint takes no query parameters and no request body.
+
+```bash
 curl -X GET "https://services.getblock.io/v1/aml/usage" \
   -H "Authorization: Bearer YOUR_API_TOKEN"
 ```
