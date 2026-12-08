@@ -6,31 +6,34 @@ description: >-
 
 # Run a check via API
 
-## Using the AML API
+GetBlock Crypto AML can also be accessed via API, which can be integrated directly into your codebase. It sends a wallet address or transaction hash and receives a JSON report containing a 0–100 risk score, supporting risk components, exposure composition, counterparties, and available attribution.
 
-GetBlock Crypto AML screens cryptocurrency wallets and transactions for money-laundering, sanctions, fraud, and other compliance risks.
+### Base URL:
 
-Send a wallet address or transaction hash and receive a JSON report containing a 0–100 risk score, supporting risk components, exposure composition, counterparties, and available attribution.
+```bash
+https://services.getblock.io/v1/aml
+```
 
 ### Endpoints
 
-| Target      | Endpoint                    | Coverage                                                               |
-| ----------- | --------------------------- | ---------------------------------------------------------------------- |
-| Wallet      | `POST /v1/aml/wallet-check` | Screens the wallet across all supported assets on the selected network |
-| Transaction | `POST /v1/aml/tx-check`     | Screens one selected asset transfer within a transaction               |
+| Target      | Endpoint             | Coverage                                                               |
+| ----------- | -------------------- | ---------------------------------------------------------------------- |
+| Wallet      | `POST /wallet-check` | Screens the wallet across all supported assets on the selected network |
+| Transaction | `POST /tx-check`     | Screens one selected asset transfer within a transaction               |
+| Usage       | `GET /aml/usage`     | Returns the account’s remaining AML checks; free                       |
 
-Both endpoints:
+Both check endpoints (`wallet-check` and `tx-check`):
 
 * use bearer authentication;
 * are billed per successful check from the account’s prepaid balance;
 * return the report inside a `data` envelope;
 * use the public GetBlock AML taxonomy rather than internal data-source labels.
 
+The usage endpoint uses the same bearer authentication and `data` envelope, but it is free and does not consume checks. See [Checking remaining checks](run-check-via-api.md#checking-remaining-checks).
+
 ### Authentication
 
-Create an API key in the GetBlock dashboard:
-
-[Dashboard → API Keys](https://account.getblock.io/settings/api-keys)
+Create an API key in the GetBlock dashboard: [Dashboard → API Keys](https://account.getblock.io/settings/api-keys)
 
 The API key identifies the account whose prepaid balance will be charged.
 
@@ -39,12 +42,6 @@ Include it in every request:
 ```http
 Authorization: Bearer YOUR_API_TOKEN
 Content-Type: application/json
-```
-
-Base URL:
-
-```
-https://services.getblock.io
 ```
 
 ### Supported networks
@@ -68,7 +65,7 @@ An unsupported network returns HTTP `400`:
 }
 ```
 
-## Screening a wallet
+### Screening a wallet
 
 A wallet check covers the wallet’s overall exposure across every asset available for the selected network.
 
@@ -76,7 +73,7 @@ Use it to screen a counterparty before a transaction, during customer onboarding
 
 The wallet endpoint does not accept an `asset` or currency-tag parameter.
 
-### Request
+#### Request
 
 ```http
 POST /v1/aml/wallet-check
@@ -92,7 +89,7 @@ curl -X POST "https://services.getblock.io/v1/aml/wallet-check" \
   }'
 ```
 
-### Response
+#### Response
 
 ```json
 {
@@ -227,89 +224,17 @@ curl -X POST "https://services.getblock.io/v1/aml/wallet-check" \
 }
 ```
 
-### Reading a wallet report
+#### Reading a wallet report
 
-#### `schemaVersion`
-
-The version of the customer-facing GetBlock AML response schema.
-
-Use this field when maintaining integrations that may need to support multiple schema versions.
-
-#### `overallRiskScore`
-
-The wallet’s headline risk score from `0` to `100`.
-
-Higher values indicate greater identified risk. The score should be interpreted together with the supporting breakdown and attribution.
-
-#### `breakdown.exposure`
-
-The wallet’s observed exposure profile.
-
-It contains:
-
-* `score` — the risk score associated with the exposure component;
-* `activityExposure` — exposure to risky or illicit activity;
-* `complianceExposure` — sanctions, jurisdictional, regulatory, or compliance-related exposure;
-* `counterpartyExposure` — exposure associated with identified entity or service types;
-* `unclassifiedExposure` — exposure that could not be assigned to a named public category.
+<table data-search="false"><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><code>schemaVersion</code></td><td>Version of the customer-facing GetBlock AML response schema. Use it when maintaining integrations that may need to support multiple schema versions.</td></tr><tr><td><code>overallRiskScore</code></td><td>The wallet’s headline risk score from <code>0</code> to <code>100</code>. Higher values indicate greater identified risk. Interpret it together with the breakdown and attribution.</td></tr><tr><td><code>breakdown.exposure</code></td><td>The wallet’s observed exposure profile, made up of the fields below.</td></tr><tr><td><code>breakdown.exposure.score</code></td><td>Risk score associated with the exposure component.</td></tr><tr><td><code>breakdown.exposure.activityExposure</code></td><td>Exposure to risky or illicit activity.</td></tr><tr><td><code>breakdown.exposure.complianceExposure</code></td><td>Sanctions, jurisdictional, regulatory, or compliance-related exposure.</td></tr><tr><td><code>breakdown.exposure.counterpartyExposure</code></td><td>Exposure associated with identified entity or service types.</td></tr><tr><td><code>breakdown.exposure.unclassifiedExposure</code></td><td>Exposure that could not be assigned to a named public category.</td></tr><tr><td><code>breakdown.externalReports</code></td><td>Risk supported by external reports or identified reports associated with the wallet. Has its own <code>score</code> and may include categorized exposure.</td></tr><tr><td><code>breakdown.fatf</code></td><td>Direct compliance-relevant flags associated with wallet interactions, returned in <code>flags</code>.</td></tr><tr><td><code>breakdown.fatf.flags[].flow</code></td><td>Direction of the flagged interaction: <code>in</code> or <code>out</code>.</td></tr><tr><td><code>breakdown.fatf.flags[].category</code></td><td>The public risk category.</td></tr><tr><td><code>breakdown.fatf.flags[].count</code></td><td>The reported amount or occurrence count.</td></tr><tr><td><code>breakdown.fatf.flags[].authorities</code></td><td>Identified sanctions authorities, when available.</td></tr><tr><td><code>breakdown.fatf.flags[].details</code></td><td>Reviewed details for grouped compliance categories, when available.</td></tr><tr><td><code>breakdown.tokenFlags</code></td><td>Reviewed restrictions associated with particular assets, such as an issuer restriction. This is not a per-token risk breakdown.</td></tr><tr><td><code>attribution.owners</code></td><td>Known entities to which the wallet has been attributed. Omitted when no reviewed owner attribution is available.</td></tr><tr><td><code>attribution.cluster.names</code></td><td>Known names of the wallet’s cluster.</td></tr><tr><td><code>attribution.cluster.score</code></td><td>Risk score assigned to the cluster.</td></tr><tr><td><code>attribution.cluster</code> exposure arrays</td><td>Categorized evidence associated with the cluster.</td></tr><tr><td><code>attribution.assetRestrictions</code></td><td>Reviewed asset restrictions associated with the wallet. Only supported and reviewed asset symbols are returned.</td></tr><tr><td><code>reportId</code></td><td>Unique identifier of the screening report. Store it alongside the customer, transaction, or compliance decision for audit and support purposes.</td></tr></tbody></table>
 
 {% hint style="info" %}
 A category’s `share` is its share of the exposure composition. It is not a risk score and is not the percentage by which that category increased `overallRiskScore`.
 {% endhint %}
 
-#### `breakdown.externalReports`
-
-Risk supported by external reports or identified reports associated with the wallet.
-
-The component has its own `score` and may include categorized exposure.
-
-#### `breakdown.fatf`
-
-Direct compliance-relevant flags associated with wallet interactions.
-
-Each flag may contain:
-
-* `flow` — `in` or `out`;
-* `category` — the public risk category;
-* `count` — the reported amount or occurrence count;
-* `authorities` — identified sanctions authorities, when available;
-* `details` — reviewed details for grouped compliance categories, when available.
-
-#### `breakdown.tokenFlags`
-
-Reviewed restrictions associated with particular assets.
-
-This is not a per-token risk breakdown. It reports specific token-related flags such as an issuer restriction.
-
-#### `attribution.owners`
-
-Known entities to which the wallet has been attributed.
-
-This field is omitted when no reviewed owner attribution is available.
-
-#### `attribution.cluster`
-
-Information about the wallet cluster:
-
-* `names` — known cluster names;
-* `score` — the risk score assigned to the cluster;
-* exposure arrays — categorized evidence associated with the cluster.
-
 A wallet can have limited activity of its own while still carrying material risk because it belongs to an identified cluster.
 
-#### `attribution.assetRestrictions`
-
-Reviewed asset restrictions associated with the wallet.
-
-Only supported and reviewed asset symbols are returned.
-
-#### `reportId`
-
-The unique identifier of the screening report.
-
-Store it alongside the customer, transaction, or compliance decision for audit and support purposes.
-
-### Optional fields
+#### Optional fields
 
 The following fields are returned only when relevant data is available:
 
@@ -325,7 +250,7 @@ The following fields are returned only when relevant data is available:
 
 Do not assume that every optional array will be present. A missing field means that the report has no public data for that field; it does not change the headline score.
 
-## Screening a transaction
+### Screening a transaction
 
 A transaction check evaluates one selected asset transfer within a transaction.
 
@@ -333,7 +258,7 @@ A single blockchain transaction can contain both native-asset and token transfer
 
 For example, an Ethereum transaction may contain both ETH and USDT transfers. Screening `eth` does not automatically screen its `usdt` transfer.
 
-### Request
+#### Request
 
 ```http
 POST /v1/aml/tx-check
@@ -350,7 +275,7 @@ curl -X POST "https://services.getblock.io/v1/aml/tx-check" \
   }'
 ```
 
-Request fields:
+#### Request fields:
 
 | Field     | Required | Description                                                                |
 | --------- | -------- | -------------------------------------------------------------------------- |
@@ -362,7 +287,7 @@ Request fields:
 Explicitly provide `asset` for Ethereum and TRON transactions. If it is omitted, the API screens only the network’s native asset.
 {% endhint %}
 
-### Response
+#### Response
 
 ```json
 {
@@ -417,44 +342,77 @@ Explicitly provide `asset` for Ethereum and TRON transactions. If it is omitted,
 }
 ```
 
-### Reading a transaction report
+#### Reading a transaction report
 
 The headline number ranges from 0–100, with higher numbers indicating greater risk. It is `overallRiskScore` for wallets and `riskScore` for transactions.
 
-#### `riskScore`
+<table data-search="false"><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><code>riskScore</code></td><td>The transaction’s headline risk score from <code>0</code> to <code>100</code>.</td></tr><tr><td><code>counterparties.in</code></td><td>Addresses in the incoming value flow of the screened asset transfer. Each address is mapped to its risk score.</td></tr><tr><td><code>counterparties.out</code></td><td>Addresses in the outgoing value flow of the screened asset transfer. Each address is mapped to its risk score.</td></tr><tr><td><code>activityExposure</code></td><td>Exposure to risky or illicit activity.</td></tr><tr><td><code>complianceExposure</code></td><td>Sanctions, jurisdictional, regulatory, or compliance-related exposure.</td></tr><tr><td><code>counterpartyExposure</code></td><td>Exposure associated with identified entity or service types.</td></tr><tr><td><code>unclassifiedExposure</code></td><td>The share of exposure not assigned to a named public category. It stays visible to keep the exposure composition complete, but internal or unreviewed classification names are not returned.</td></tr></tbody></table>
 
-The transaction’s headline risk score from `0` to `100`.
-
-#### `counterparties`
-
-Addresses involved in the screened asset transfer, grouped by flow:
-
-* `in` — incoming value flow;
-* `out` — outgoing value flow.
-
-Each object maps a counterparty address to its risk score.
-
-#### Exposure arrays
-
-Transaction exposure is separated into:
-
-* `activityExposure`;
-* `complianceExposure`;
-* `counterpartyExposure`.
-
-Each entry contains a public `category` and its `share` of the transaction’s exposure composition.
-
-#### `unclassifiedExposure`
-
-The share of exposure not assigned to a named public category.
-
-The share remains visible to maintain a complete exposure composition, but internal or unreviewed classification names are not returned.
+Each entry in an exposure array contains a public `category` and its `share` of the transaction’s exposure composition.
 
 {% hint style="info" %}
 The transaction response does not currently repeat the submitted `tx`, `network`, or `asset`. Store the request context together with the response if it is required for audit records.<br>
 {% endhint %}
 
-## Important interpretation rules
+### Checking remaining checks
+
+Use the usage endpoint to see how many AML checks your account has left, for example before you run a batch of screenings or to alert your team before the balance runs out.
+
+The request is read-only and free: it does not consume a check.
+
+#### Request
+
+```http
+GET /v1/aml/usage
+```
+
+```javascript
+//The endpoint takes no query parameters and no request body.
+curl -X GET "https://services.getblock.io/v1/aml/usage" \
+  -H "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+#### Response
+
+```json
+{
+  "data": {
+    "meter": "aml.screen",
+    "granted_units": 1000,
+    "remaining_units": 742,
+    "reserved_units": 3
+  }
+}
+```
+
+#### Response fields:
+
+| Field                  | Type    | Description                                                 |
+| ---------------------- | ------- | ----------------------------------------------------------- |
+| `data.meter`           | String  | Usage meter of AML checks; always `aml.screen`              |
+| `data.granted_units`   | Integer | Checks granted by the account’s active AML packages         |
+| `data.remaining_units` | Integer | Checks still available for new requests                     |
+| `data.reserved_units`  | Integer | Checks currently in progress that have not yet been charged |
+
+{% hint style="info" %}
+If the account has no active AML package, `granted_units`, `remaining_units`, and `reserved_units` are all `0`.
+{% endhint %}
+
+### Errors
+
+| HTTP status | Body                                                           | When                              |
+| ----------- | -------------------------------------------------------------- | --------------------------------- |
+| `401`       | `{"error":"Missing or invalid Authorization header"}`          | No `Authorization: Bearer` header |
+| `401`       | `{"error":"Invalid API key"}`                                  | Unknown or expired API key        |
+| `403`       | `{"error":"API key has been revoked"}`                         | The API key has been revoked      |
+| `429`       | `{"error":"..."}`                                              | Rate limit exceeded               |
+| `503`       | `{"error":"Service temporarily unavailable, try again later"}` | Temporary outage; retry later     |
+
+### Rate limit
+
+Each API key can send up to 12 requests per second, with a burst of 24. The limit is shared across `usage`, `wallet-check`, and `tx-check`.
+
+### Important interpretation rules
 
 1. Use `overallRiskScore` for wallet reports and `riskScore` for transaction reports.
 2. Read the supporting components and attribution before making a decision.
@@ -464,9 +422,3 @@ The transaction response does not currently repeat the submitted `tx`, `network`
 6. `unclassifiedExposure` means that exposure exists but is not assigned to a named public category.
 7. Missing optional fields do not mean that the entire check failed.
 8. Store `reportId` when it is present.
-
-### See also
-
-1. &#x20;[Using AML via the API](run-check-via-api.md)
-2. &#x20;[How risk scoring works](how-risk-scoring-works.md)
-3. &#x20;[Using AML via the UI](run-a-check-in-the-dashboard.md)

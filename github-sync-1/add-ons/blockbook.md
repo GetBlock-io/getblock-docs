@@ -50,6 +50,12 @@ Each chain's paths and methods are listed under its own entry in the API referen
 **Blockbook is not available over JSON-RPC.** REST and WebSocket are the two provisionable interfaces. Other providers expose Blockbook as JSON-RPC methods with a `bb_` prefix, such as `bb_getAddress` and `bb_getUTXOs`; those are upstream Blockbook method names and are not served by GetBlock. Sending them to a standard Bitcoin JSON-RPC endpoint returns `-32603 Internal error`, because that endpoint has no address index and does not know the method. Each chain's REST reference lists the path that returns the same data.
 {% endhint %}
 
+### CU cost
+
+Every Blockbook request on a Bitcoin-type network consumes **10 CUs**. One xpub query that returns a full wallet is still a single request, so it costs 10 CUs rather than 10 CUs per derived address.
+
+See [What counts as a CU](../getting-started/plans-and-limits/what-counts-as-a-cu.md) for how Compute Units are deducted from your plan.
+
 ### Benefits
 
 * **Wallet-level answers:** One xpub call returns a full wallet, instead of many per-address calls.
