@@ -1,11 +1,11 @@
 ---
 description: >-
-  GetBlock provides fast and reliable access to Flop nodes via JSON-RPC and
-  WebSocket APIs. Connect to the Flop network without running your own
+  GetBlock provides fast and reliable access to FLOP nodes via JSON-RPC and
+  WebSocket APIs. Connect to the FLOP network without running your own
   infrastructure.
 ---
 
-# Flop
+# FLOP Network
 
 FLOP is a Substrate-based Layer-1 blockchain built for the agentic economy: autonomous AI agents pay GPU miners in the native FLOP token to run inference sessions, with results verified on-chain through Proof of Inference (PoI).&#x20;
 
@@ -52,7 +52,7 @@ Replace `<ACCESS-TOKEN>` with the token from the GetBlock dashboard. Each interf
 <table data-search="false"><thead><tr><th>Property</th><th>Value</th></tr></thead><tbody><tr><td>Network Name</td><td>FLOP Testnet</td></tr><tr><td>Native Currency</td><td>FLOP</td></tr><tr><td>Token Decimals</td><td>18 (base unit = 10^-18 FLOP)</td></tr><tr><td>SS58 Format</td><td>42</td></tr><tr><td>Framework</td><td>Substrate (solo Layer-1)</td></tr><tr><td>Block Authoring</td><td>BABE</td></tr><tr><td>Finality</td><td>AlephBFT (deterministic)</td></tr><tr><td>Block Time</td><td>~1 second (2 MB block limit)</td></tr><tr><td>Smart Contracts</td><td>None — native runtime modules only</td></tr><tr><td>Spec ID</td><td><code>flop_testnet</code></td></tr><tr><td>Genesis Hash</td><td><code>0x918abd58fb16306b30ef3886514cfaebffecb4de43e82b6f8ec4795c43cfd800</code></td></tr></tbody></table>
 
 {% hint style="info" %}
-FLOP uses BABE for block authoring and **AlephBFT** for finality — not GRANDPA or BEEFY. The endpoint still lists `grandpa_*` and `beefy_*` methods (they are part of the stock Substrate RPC surface); on a chain finalized by AlephBFT these may return empty or inapplicable results. See [Method Availability](/broken/pages/c7ebe18438e4cf0dd56a46a376a6594e107d2f03).
+FLOP uses BABE for block authoring and **AlephBFT** for finality — not GRANDPA or BEEFY. The endpoint still lists `grandpa_*` and `beefy_*` methods (they are part of the stock Substrate RPC surface); on a chain finalized by AlephBFT these may return empty or inapplicable results.&#x20;
 {% endhint %}
 
 ## Supported Networks
