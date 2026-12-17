@@ -82,8 +82,6 @@
 * [Dedicated Ingress Proxy](extra-services-for-dedicated-nodes/dedicated-ingress-proxy.md)
 * [IP Allowlist](extra-services-for-dedicated-nodes/ip-allowlist.md)
 * [Nonstandard Client Support](extra-services-for-dedicated-nodes/nonstandard-client-support.md)
-* [Solana Shreds Streaming](extra-services-for-dedicated-nodes/solana-shreds-streaming/README.md)
-  * [Quickstart](extra-services-for-dedicated-nodes/solana-shreds-streaming/quickstart.md)
 * [Unified Multichain Endpoint](extra-services-for-dedicated-nodes/unified-multichain-endpoint.md)
 * [Zero-hop Node Access](extra-services-for-dedicated-nodes/zero-hop-node-access.md)
 
@@ -215,6 +213,11 @@
   * [vwap - Solana Market Data](solana-market-data/api-reference/vwap-market-data.md)
   * [volume - Solana Market Data](solana-market-data/api-reference/volume-market-data.md)
   * [token - Solana Market Data](solana-market-data/api-reference/token-market-data.md)
+
+## solana shred stream
+
+* [Overview](solana-shred-stream/solana-shreds-streaming.md)
+* [Quickstart](solana-shred-stream/quickstart.md)
 
 ## Market sql
 

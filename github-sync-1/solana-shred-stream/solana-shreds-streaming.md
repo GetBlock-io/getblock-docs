@@ -1,12 +1,12 @@
 ---
 description: >-
-  GetBlock Solana Shreds Streaming delivers raw block data straight from
+  GetBlock Solana Shreds Stream delivers raw block data straight from
   validators, over UDP, before the block is assembled.
 ---
 
-# Solana Shreds Streaming
+# Overview
 
-Solana Shreds Streaming delivers raw block data directly from validators over UDP[^1] before the block is assembled. It gives you the earliest possible view of what is happening on Solana — earlier than any standard RPC[^2] or gRPC[^3] feed.
+Solana Shreds Stream delivers raw block data directly from validators over UDP[^1] before the block is assembled. It gives you the earliest possible view of what is happening on Solana — earlier than any standard RPC[^2] or gRPC[^3] feed.
 
 ### What a shred is
 
@@ -30,7 +30,7 @@ That head start is the entire point. In latency-sensitive strategies, seeing a t
 ### Two ways to use it
 
 1. **As a dedicated node add-on:** You attach shreds streaming to your Solana dedicated node, giving your node and your workloads a faster, steadier source of block data.
-2. **As a standalone service, no node needed:** You buy a fixed-price plan (see [pricing](./#pricing)), register your server's IP and UDP port, and start receiving shreds. You do not run or rent a Solana node at all. Decoding the shreds gives you the transaction data directly.
+2. **As a standalone service, no node needed:** You buy a fixed-price plan (see [pricing](solana-shreds-streaming.md#pricing)), register your server's IP and UDP port, and start receiving shreds. You do not run or rent a Solana node at all. Decoding the shreds gives you the transaction data directly.
 
 ### How the standalone service works
 
@@ -62,7 +62,7 @@ The service connects to validators and forwards their shreds to your listener ov
 **Year-end offer:** Monthly is $200 and Annual is $2,000 while the offer runs. The **Pricing** tab of [Shred Streams](https://account.getblock.io/products/shred-streams) in the GetBlock dashboard always shows current prices.
 {% endhint %}
 
-You can pay by card, crypto, or [GetBlock Credits](../../getting-started/plans-and-limits/payment-methods.md). To get started, see the [Quickstart](quickstart.md).
+You can pay by card, crypto, or [GetBlock Credits](../getting-started/plans-and-limits/payment-methods.md). To get started, see the [Quickstart](quickstart.md).
 
 ### Decoder resources
 

@@ -56,7 +56,7 @@ If your hosting provider has its own firewall (Hetzner Cloud Firewall, AWS secur
 
 The card shows **UDP streaming is active** and your `IP:PORT` as the destination. To change it later, use **Update target**. **Stop streaming** turns the feed off.
 
-<figure><img src="../../.gitbook/assets/image (47).png" alt=""><figcaption></figcaption></figure>
+<figure><img src="../.gitbook/assets/image (47).png" alt=""><figcaption></figcaption></figure>
 {% endstep %}
 
 {% step %}
