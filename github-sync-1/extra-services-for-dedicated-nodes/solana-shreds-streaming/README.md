@@ -30,7 +30,7 @@ That head start is the entire point. In latency-sensitive strategies, seeing a t
 ### Two ways to use it
 
 1. **As a dedicated node add-on:** You attach shreds streaming to your Solana dedicated node, giving your node and your workloads a faster, steadier source of block data.
-2. **As a standalone service — no node needed:** This comes at a fixed price (see [pricing](solana-shreds-streaming.md#pricing)), opens a UDP port, and starts receiving shreds. You do not run or rent a Solana node at all. Decoding the shreds gives you the transaction data directly, and your credit balance meters the usage.
+2. **As a standalone service, no node needed:** You buy a fixed-price plan (see [pricing](./#pricing)), register your server's IP and UDP port, and start receiving shreds. You do not run or rent a Solana node at all. Decoding the shreds gives you the transaction data directly.
 
 ### How the standalone service works
 
@@ -52,13 +52,25 @@ The service connects to validators and forwards their shreds to your listener ov
 
 ### Pricing
 
-You have access to a two-hour free trial; once the trial ends:&#x20;
+| Plan          | Price                     |
+| ------------- | ------------------------- |
+| 24-hour trial | $20                       |
+| Monthly       | $300 per month            |
+| Annual        | $3,000 per year (17% off) |
 
-| Plan          | Price          |
-| ------------- | -------------- |
-| 24-hour trial | $20            |
-| Monthly       | $300           |
-| Annual        | $3000(17% off) |
+{% hint style="info" %}
+**Year-end offer:** Monthly is $200 and Annual is $2,000 while the offer runs. The **Pricing** tab of [Shred Streams](https://account.getblock.io/products/shred-streams) in the GetBlock dashboard always shows current prices.
+{% endhint %}
+
+You can pay by card, crypto, or [GetBlock Credits](../../getting-started/plans-and-limits/payment-methods.md). To get started, see the [Quickstart](quickstart.md).
+
+### Decoder resources
+
+| Resource                                                                                         | Language | What it does                                                                                               |
+| ------------------------------------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------- |
+| [Quickstart](quickstart.md)                                                                      | Rust     | Step-by-step setup: open a UDP port, register your server, verify delivery, and decode shreds              |
+| [getblock-shred-decoder](https://github.com/GetBlock-io/guides/tree/main/getblock-shred-decoder) | Rust     | Prints every decoded transaction live: slot, signature, and the programs it calls                          |
+| [shreds-decoder-example](https://github.com/GetBlock-io/guides/tree/main/shreds-decoder-example) | Go       | Standard library only; prints per-second statistics on decoded slots, transactions, duplicates, and errors |
 
 ### Limitations
 
@@ -69,11 +81,11 @@ You have access to a two-hour free trial; once the trial ends:&#x20;
 
 ### Delivery
 
-| Field             | Value                                                   |
-| ----------------- | ------------------------------------------------------- |
-| Protocol          | UDP (raw shreds)                                        |
-| Access modes      | Dedicated node add-on · standalone credit-based service |
-| Available Regions | `eu-central-1`                                          |
+| Field             | Value                                               |
+| ----------------- | --------------------------------------------------- |
+| Protocol          | UDP (raw shreds)                                    |
+| Access modes      | Dedicated node add-on · standalone fixed-price plan |
+| Available Regions | `eu-central-1`                                      |
 
 [^1]: _UDP_ is a connectionless protocol, meaning that messages are sent without negotiating a connection and that _UDP_ does not keep track of what it has sent.
 
