@@ -62,13 +62,14 @@ The service connects to validators and forwards their shreds to your listener ov
 **Year-end offer:** Monthly is $200 and Annual is $2,000 while the offer runs. The **Pricing** tab of [Shred Streams](https://account.getblock.io/products/shred-streams) in the GetBlock dashboard always shows current prices.
 {% endhint %}
 
-You can pay by card, crypto, or [GetBlock Credits](../getting-started/plans-and-limits/payment-methods.md). To get started, see the [Quickstart](quickstart.md).
+You can pay by card, crypto, or [GetBlock Credits](../getting-started/plans-and-limits/payment-methods.md). To get started, see the [Quickstart](quickstart.md), then the [Decoder](decoder.md).
 
 ### Decoder resources
 
 | Resource                                                                                         | Language | What it does                                                                                               |
 | ------------------------------------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------- |
-| [Quickstart](quickstart.md)                                                                      | Rust     | Step-by-step setup: open a UDP port, register your server, verify delivery, and decode shreds              |
+| [Quickstart](quickstart.md)                                                                      | —        | Open a UDP port, register your server in the dashboard, and confirm shreds arrive                          |
+| [Decoder](decoder.md)                                                                            | Rust     | Build and run a listener that turns raw shreds into live transactions                                      |
 | [getblock-shred-decoder](https://github.com/GetBlock-io/guides/tree/main/getblock-shred-decoder) | Rust     | Prints every decoded transaction live: slot, signature, and the programs it calls                          |
 | [shreds-decoder-example](https://github.com/GetBlock-io/guides/tree/main/shreds-decoder-example) | Go       | Standard library only; prints per-second statistics on decoded slots, transactions, duplicates, and errors |
 

@@ -218,6 +218,7 @@
 
 * [Overview](solana-shred-stream/solana-shreds-streaming.md)
 * [Quickstart](solana-shred-stream/quickstart.md)
+* [Decoder](solana-shred-stream/decoder.md)
 
 ## Market sql
 
